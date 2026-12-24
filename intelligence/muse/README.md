@@ -16,4 +16,4 @@ Protocolos do Muse (Bob) para manter contexto, organizar o trabalho, pedir, revi
 
 ## Estado
 
-Estrutura inicial do desenho v1. Nenhuma implementação foi assumida nesta pasta ainda.
+Responsável pelo fluxo operacional e pela execução do que Washington aprovar, com avaliação própria e sem ser o único ponto de coordenação.

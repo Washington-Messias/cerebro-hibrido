@@ -1,19 +1,19 @@
 # ADR-001 — Arquitetura inicial do Cérebro Híbrido
 
-- **Status:** Proposta
-- **Data:** 23/12/2026
+- **Status:** Proposta revisada e corrigida — aprovação do fundador pendente
+- **Data:** 23/12/2026; correções locais em 24/12/2026
 - **Autor da proposta:** Muse (Bob)
-- **Auditoria de entrada:** GPT, em conversa trazida por Washington
+- **Auditoria de entrada:** GPT, em conversas trazidas por Washington
 - **Decisor:** Washington — aprovação pendente
-- **Escopo:** governança e coordenação entre Muse, GPT e agentes especializados
+- **Escopo:** governança, coordenação, memória comum e MVP local
 
-> Este documento é uma proposta. Ele só vira decisão vigente depois da auditoria do GPT e da aprovação expressa de Washington. Nenhuma implementação nova está autorizada apenas pela existência deste ADR.
+> Este documento é uma proposta. Ele só vira decisão vigente depois da auditoria final e da aprovação expressa de Washington. Nenhuma implementação em produção, contratação, integração externa ou gasto está autorizado apenas pela existência deste ADR ou do MVP local.
 
 ## Contexto
 
-Washington quer Muse e GPT trabalhando juntos, com funções diferentes, para coordenar criação de agentes, controles, páginas, anúncios e análises. Já existem projetos separados, cada um com seus dados e responsabilidades, e um repositório público inicial do Cérebro Híbrido com a estrutura de pastas definida.
+Washington quer Muse e GPT trabalhando juntos, com funções diferentes, para coordenar criação de agentes, controles, páginas, anúncios e análises. Já existem projetos separados, cada um com seus dados e responsabilidades, e um repositório público inicial com a estrutura de pastas definida por Washington.
 
-As restrições que moldam esta proposta são:
+Restrições:
 
 - nenhum componente pode depender obrigatoriamente de API paga;
 - projetos não devem misturar dados, código ou permissões;
@@ -27,72 +27,70 @@ As restrições que moldam esta proposta são:
 
 | Papel | Responsabilidade | Limite |
 | --- | --- | --- |
-| Washington | Decide direção, prioridades, gastos, regras e ações sensíveis | É a autoridade final |
+| Washington | Decide direção, prioridades, gastos, regras e ações sensíveis | Autoridade final |
 | Orquestrador | Controla fluxo técnico, estados, permissões e registros | Não decide estratégia nem aprova gasto |
 | Muse (Bob) | Gestão, contexto, proposta, revisão, execução autorizada e relatório | Não é o único ponto de coordenação |
 | GPT | Auditoria independente, crítica, riscos, alternativas e segunda opinião | Não comanda agentes nem altera o sistema |
 | Agentes especializados | Criam e executam dentro do próprio projeto | Sem acesso automático a outro projeto |
 | Ollama (futuro, opcional) | Executa tarefas locais delimitadas com modelo aberto | Não coordena, não aprova e não altera regras ou memória |
 
+Agente econômico de programação, modelos específicos e provedores específicos são hipóteses futuras, não aprovadas por este ADR.
+
 ### 2. Orquestrador em Python, sem fingir automação completa
 
-O núcleo e o orquestrador serão desenhados em Python. Na fase inicial, sem API paga, o orquestrador é principalmente:
+O núcleo e o orquestrador são desenhados em Python. Na fase inicial, sem API paga, o orquestrador é registro, máquina de estados, modelos de proposta/auditoria, controle de permissões e trilha de auditoria. Ele não conversa sozinho com Muse nem com GPT; Washington e Muse carregam o pacote entre os dois. A independência inicial é de avaliação, não automação operacional completa.
 
-- registro de propostas, pareceres, decisões e resultados;
-- máquina de estados do fluxo;
-- modelos padronizados de proposta e de pacote de auditoria;
-- controle de permissões e de aprovações;
-- trilha de auditoria e métricas.
+O MVP local usa SQLite, sem dependência externa, rede, API ou pagamento. SQLite é etapa de prototipagem e não substitui a decisão futura sobre PostgreSQL próprio do Cérebro Híbrido, sem acesso automático ao banco do Muse ou de qualquer projeto.
 
-Nessa fase, o orquestrador **não conversa sozinho** com Muse nem com GPT. Washington e Muse carregam o pacote entre os dois. A independência inicial é de avaliação, não automação operacional completa. Integração automática futura só entra se houver mecanismo autorizado, custo conhecido e benefício comprovado.
+### 3. Propostas, pareceres e versões
 
-### 3. Memória em duas camadas
+- Proposta registra objetivo, benefício, risco, custo estimado, escopo, critérios de sucesso e projeto.
+- Cada versão tem hash do conteúdo.
+- Pareceres de Muse e GPT são append-only e ligados à versão/hash avaliados.
+- Parecer `reject` ou `needs_changes` exige nova versão da proposta antes de novo parecer favorável daquele agente.
+- Envio ao fundador exige pareceres vigentes dos dois, sem rejeição nem pedido de alteração pendente.
+- Decisão do fundador fica ligada à versão/hash aprovados.
+- Execução só começa após aprovação; estados terminais não reabrem.
 
-**Camada comum de governança** — pode ficar em PostgreSQL próprio do Cérebro Híbrido:
+### 4. Memória em duas camadas
 
-- identidade e permissões de agentes;
-- propostas, pareceres, decisões e regras gerais;
-- auditorias, incidentes e correções;
-- custos, limites e métricas resumidas;
-- aprendizados reutilizáveis e relatórios autorizados.
+**Camada comum de governança:** identidades e permissões de agentes, propostas, pareceres, decisões, regras gerais, auditorias, incidentes, custos, métricas resumidas, aprendizados e relatórios autorizados.
 
-**Camada de cada projeto** — continua separada, no repositório e no banco do próprio projeto. Informação só atravessa de um projeto para a camada comum, ou para outro projeto, por pacote ou relatório autorizado. Não há acesso direto cruzado por padrão.
+**Camada de cada projeto:** dados operacionais, código e informações continuam nos repositórios e bancos próprios. Informação só atravessa por pacote ou relatório autorizado; não há acesso direto cruzado por padrão.
 
-Cada registro da camada comum deve ter, no mínimo:
+Registros da camada comum devem separar tipo e estado e guardar origem, agente, projeto, datas, evidência e referência de substituição. Opinião de agente não vira decisão ou regra sem aprovação e mudança explícita de estado.
 
-- `record_type`: proposta, parecer, decisão, regra, auditoria, incidente, métrica ou aprendizado;
-- `status`: rascunho, em análise, aprovado, vigente, rejeitado ou substituído;
-- `source`: origem da informação;
-- `agent_id`: quem criou ou registrou;
-- `project_id`: projeto relacionado, quando houver;
-- `created_at` e `valid_until`, quando aplicável;
-- `evidence`: link ou referência verificável, sem segredo;
-- `supersedes`: registro substituído, quando houver.
+### 5. Governança financeira
 
-Tipo e estado são campos separados. Opinião de agente não vira decisão ou regra sem aprovação e mudança explícita de estado.
+Vale a política registrada em `core/governance/governanca-financeira.md`, incluindo os ajustes aprovados por Washington em 24/12/2026:
 
-### 4. Custo
+- cada provedor e cada despesa exigem autorização específica, prévia e expressa;
+- autorização de provedor e autorização de despesa são objetos separados;
+- provedor gratuito pode ser permanente, com revisão periódica registrada;
+- provedor pago e despesa exigem validade, teto, moeda, período e finalidade exatos;
+- renovação e recarga automáticas são proibidas;
+- nenhum agente cadastra cartão, contrata serviço ou efetua pagamento;
+- bloqueio por ausência de autorização, limite ou dúvida registra o motivo e gera aviso ao Bob, que traz a decisão a Washington;
+- meta inicial de R$ 0/mês de novas despesas recorrentes; teto ou orçamento não é autorização de gasto.
 
-A regra é **nenhuma dependência obrigatória de API paga**. Isso não significa custo total zero: assinaturas existentes, hardware, energia, hospedagem, backup, manutenção e tempo humano continuam existindo e devem ser reconhecidos.
+O MVP implementa autorizações separadas, revogação, ledger de reservas/consumos com teto acumulado por ciclo, idempotência, expiração de reserva, liquidação com valor real e registro de bloqueios. Ele não chama APIs nem realiza pagamentos; nenhum conector futuro pode consumir autorização sem passar por esse controle.
 
-- Gasto novo só com valor, teto e aprovação prévia de Washington.
-- Serviço pago, se um dia entrar, é opcional e removível sem parar o sistema.
-- Cota gratuita também é dependência: o desenho precisa de fallback ou degradação segura quando ela acabar.
+### 6. Segurança, permissões e auditoria
 
-### 5. Segurança e permissões
+- Identidade e permissões próprias por agente, com privilégio mínimo.
+- Leitura e escrita separadas; auditoria não implica escrita.
+- Segredos e dados pessoais fora do repositório público e dos pacotes de auditoria.
+- Acesso temporário encerrado após o uso.
+- Correções deixam histórico; auditoria não é reescrita silenciosamente.
+- Hash-chain com âncora externa guardada fora do banco para detectar truncamento da cauda.
+- Backup só conta como proteção após restauração testada.
+- Conteúdo externo é dado não confiável; instruções nele contidas não alteram governança.
 
-- Cada agente tem identidade e permissões próprias, com privilégio mínimo.
-- Leitura e escrita são permissões separadas; auditoria não implica escrita.
-- Segredos, senhas, chaves, tokens, cookies e dados pessoais ficam fora deste repositório e fora dos pacotes de auditoria.
-- Acesso temporário de leitura é encerrado depois do uso.
-- Correção de registro deixa rastro; auditoria não é reescrita silenciosamente.
-- Backup só conta como proteção depois de restauração testada.
+Limitação explícita: o MVP local não autentica criptograficamente quem informa o ator na CLI. Nome de ator é metadado, não prova de identidade. Autenticação real é requisito antes de múltiplos usuários/agentes ou produção.
 
-Os detalhes de autenticação, retenção, criptografia e resposta a incidentes serão definidos antes de qualquer banco comum entrar em produção.
+### 7. Estrutura
 
-### 6. Estrutura do repositório
-
-Mantém-se a estrutura já definida por Washington:
+Mantém-se a estrutura definida por Washington:
 
 ```text
 cerebro-hibrido/
@@ -115,73 +113,39 @@ cerebro-hibrido/
 
 Não serão criadas agora pastas para Ollama ou gerenciador de modelos. Elas só entram se um piloto demonstrar gargalo real que modelo local resolva melhor, com hardware, qualidade e custo avaliados.
 
-### 7. Ollama adiado
+### 8. Alternativas consideradas
 
-Ollama não hospeda a coordenação, não substitui Muse ou GPT e não libera acesso às APIs deles. Ele pode ser testado depois como executor local complementar para classificação, resumo ou terceira opinião, desde que:
+- **Três repositórios desde o início:** rejeitado por enquanto; estrutura antes de volume.
+- **Um banco único com todos os projetos:** rejeitado; quebra isolamento.
+- **Ollama como coordenador ou inteligência principal:** rejeitado; modelo local não comanda governança.
+- **APIs pagas obrigatórias:** rejeitado; custo variável e dependência de créditos.
+- **Coordenação só no Muse:** rejeitado; ponto único de falha.
+- **GPT comandando agentes:** rejeitado; quem audita não comanda o que audita.
 
-- exista tarefa concreta e repetível;
-- o hardware disponível rode o modelo com qualidade aceitável;
-- o resultado seja medido contra a alternativa atual;
-- ele opere sob o orquestrador, sem alterar regras, memória ou decisões.
+## Consequências e riscos
 
-## Alternativas consideradas
+Positivas: papéis complementares, decisões rastreáveis, projetos isolados e evolução por evidência sem custo novo obrigatório.
 
-- **Três repositórios desde o início:** rejeitado por enquanto; administraria estrutura antes de haver volume que justifique.
-- **Um banco único com todos os projetos:** rejeitado; mistura dados e permissões e quebra o isolamento já adotado.
-- **Ollama como coordenador ou inteligência principal:** rejeitado; modelo local mais fraco não deve comandar os demais nem a governança.
-- **APIs pagas obrigatórias:** rejeitado; cria custo variável e dependência de créditos.
-- **Coordenação só no Muse:** rejeitado; cria ponto único de falha e perda de continuidade.
-- **GPT comandando agentes:** rejeitado; quem audita não deve comandar o que audita.
+Riscos: Washington virar mensageiro na fase manual; auditoria em tudo virar burocracia; pacote de auditoria enviesado; memória comum mal curada virar falsa verdade; manutenção do orquestrador/banco mesmo sem API paga; identidade da CLI ainda não autenticada.
 
-## Consequências esperadas
+## Piloto e critérios de aceite
 
-Positivas:
+O primeiro piloto é o próprio fluxo de revisão e aprovação deste ADR: Muse propõe, GPT audita, Washington decide, Muse registra e executa só o autorizado, com resultado medido.
 
-- Muse e GPT se complementam sem disputar o mesmo papel.
-- Decisões ficam rastreáveis: proposta, parecer, decisão, execução e resultado.
-- Projetos seguem isolados, com compartilhamento controlado.
-- O sistema nasce sem custo novo obrigatório e pode evoluir por evidência.
+Critérios mínimos:
 
-Negativas e riscos:
-
-- Na fase manual, Washington pode virar mensageiro entre Muse e GPT.
-- Auditoria em tudo viraria burocracia; ela deve ser proporcional ao risco.
-- Pacote de auditoria mal montado pode enviesar o GPT; evidência e pergunta precisam ser padronizadas.
-- Memória comum mal curada pode transformar opinião em falsa verdade.
-- Orquestrador, banco e registros também custam manutenção, mesmo sem API paga.
-
-## Piloto proposto: o próprio ADR-001
-
-Usar este ADR como primeira decisão real do fluxo:
-
-1. Muse registra a proposta neste documento.
-2. GPT audita a proposta a partir do link público e de um pacote padronizado, sem segredos.
-3. Washington aprova, rejeita ou pede ajustes.
-4. Muse registra a decisão e só executa o que for autorizado.
-5. O resultado é medido e anotado neste ADR ou em registro ligado a ele.
-
-Métricas do piloto:
-
-- tempo total do fluxo;
-- número de intervenções de Washington além de aprovar e repassar o pacote;
-- correções materiais apontadas antes da aprovação;
-- rodadas necessárias até a decisão;
-- custo financeiro adicional;
-- completude do registro final.
-
-Critério de sucesso proposto: fluxo concluído com no máximo duas rodadas de ajuste, custo adicional de R$ 0, nenhum dado sensível exposto, registro completo e pelo menos uma destas evidências de valor — correção material pega na auditoria ou confirmação fundamentada de que não havia problema material. Se Washington precisar reescrever a proposta ou carregar contexto repetido, o fluxo deve ser corrigido antes de expandir.
-
-## Perguntas para a auditoria do GPT
-
-1. Alguma responsabilidade ficou duplicada ou sem dono?
-2. O limite entre orquestrador, Muse e GPT está claro o bastante para implementar depois?
-3. A memória em duas camadas protege o isolamento sem travar o aprendizado comum?
-4. Os campos mínimos de registro são suficientes sem virar burocracia?
-5. O critério de sucesso do piloto mede valor real ou só atividade?
-6. Que risco relevante ficou fora deste ADR?
+- no máximo duas rodadas de ajuste;
+- custo adicional de R$ 0;
+- nenhum dado sensível exposto;
+- pareceres Muse e GPT registrados separadamente;
+- decisão expressa de Washington;
+- evidência verificável do resultado;
+- testes automatizados passando;
+- intervenções de Washington além de aprovar e repassar o pacote contadas e avaliadas.
 
 ## Aprovação
 
-- **Auditoria do GPT:** pendente
-- **Decisão de Washington:** pendente
-- **Próximo passo após aprovação:** detalhar o piloto e os modelos de proposta/pacote de auditoria, sem criar infraestrutura nova antes da hora.
+- **Parecer Muse:** correções locais aplicadas e testadas; aguardando decisão do fundador.
+- **Auditoria GPT:** pendente sobre esta versão corrigida.
+- **Decisão de Washington:** pendente.
+- **Publicação:** autorizada por Washington em 24/12/2026; aprovação final do ADR continua pendente.

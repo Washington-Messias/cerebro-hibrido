@@ -5,7 +5,7 @@ Modelos públicos de configuração e nomes de variáveis necessários para oper
 ## O que entra aqui
 
 - Arquivos de exemplo sem valores reais.
-- Nomes e finalidade de variáveis de ambiente.
+- Nomes e finalidade de variáveis de ambiente, como `CEREBRO_DB`.
 - Valores padrão seguros e limites operacionais documentados.
 
 ## O que não entra aqui
@@ -15,4 +15,4 @@ Modelos públicos de configuração e nomes de variáveis necessários para oper
 
 ## Estado
 
-Estrutura inicial do desenho v1. Nenhuma implementação foi assumida nesta pasta ainda.
+Estrutura inicial. Nenhuma credencial ou integração externa está configurada.

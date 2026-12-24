@@ -7,12 +7,14 @@ Fluxo de coordenação do trabalho: receber uma proposta, distribuir tarefas, ac
 - Estados e transições de uma tarefa ou proposta.
 - Regras de distribuição, revisão, aprovação e escalonamento.
 - Contratos de entrada e saída entre coordenação, auditoria e agentes.
+- CLI local do MVP.
 
 ## O que não entra aqui
 
-- Execução direta dentro dos projetos.
+- Execução direta dentro dos projetos sem autorização.
 - Credenciais ou acesso irrestrito a outros sistemas.
+- Automação fingida com Muse ou GPT sem mecanismo autorizado.
 
 ## Estado
 
-Estrutura inicial do desenho v1. Nenhuma implementação foi assumida nesta pasta ainda.
+CLI local cobre proposta, revisão, parecer, decisão, execução, finanças e auditoria.

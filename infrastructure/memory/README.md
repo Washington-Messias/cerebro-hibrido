@@ -15,4 +15,4 @@ Modelo de memória compartilhada da governança: o que lembrar, por quanto tempo
 
 ## Estado
 
-Estrutura inicial do desenho v1. Nenhuma implementação foi assumida nesta pasta ainda.
+Desenho inicial. Opinião de agente não vira regra vigente sem aprovação explícita.

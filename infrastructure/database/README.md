@@ -15,4 +15,4 @@ Desenho da camada comum de dados: agentes, permissões, decisões, propostas, au
 
 ## Estado
 
-Estrutura inicial do desenho v1. Nenhuma implementação foi assumida nesta pasta ainda.
+MVP local em SQLite. PostgreSQL próprio é fase futura, sem acesso automático a banco de outro projeto.

@@ -51,6 +51,29 @@ cerebro-hibrido/
 - `tests/` — testes de governança, orquestração e contratos.
 - `docs/` — arquitetura, decisões e guias de operação.
 
+## MVP local
+
+A versão corrigida da v2 traz um MVP local em Python, sem dependência externa, sem rede, sem API e sem pagamento:
+
+- propostas com escopo, critérios de sucesso, projeto, versão e hash;
+- pareceres append-only de Muse e GPT ligados à versão avaliada;
+- revisão de proposta gerando nova versão após pedido de correção;
+- decisão do fundador ligada à versão/hash aprovados;
+- execução somente após aprovação, com estados terminais que não reabrem;
+- governança financeira com autorização de provedor e de despesa separadas;
+- provedor gratuito permanente com revisão periódica, conforme ajuste aprovado por Washington;
+- ledger de reservas/consumos com teto acumulado, idempotência, expiração e valor real;
+- bloqueio financeiro registrado, com aviso ao Bob;
+- trilha de auditoria hash-chain com exportação e verificação de âncora externa.
+
+```bash
+python -m core.orchestrator init
+python -m core.orchestrator status
+python -m unittest discover -s tests -v
+```
+
+Ver `docs/OPERACAO-MVP.md` para o fluxo completo e `docs/ADR-001-arquitetura-inicial.md` para a decisão proposta. O banco local padrão fica em `data/cerebro_hibrido.sqlite3` e não deve ser versionado.
+
 ## Fluxo de uma mudança
 
 1. Registrar a proposta: objetivo, benefício esperado, custo, risco e como medir.
@@ -68,10 +91,11 @@ cerebro-hibrido/
 - Quem cria não é o único a auditar o próprio trabalho.
 - Segredos, senhas, chaves, tokens e dados pessoais nunca entram neste repositório.
 - Este repositório é público: tudo que entra aqui deve ser seguro para qualquer pessoa ler.
-- Gasto novo somente com aprovação de Washington.
+- Gasto novo somente com autorização específica, prévia e expressa de Washington.
+- Autorização de provedor não equivale a autorização de despesa.
 - Acesso de leitura temporário deve ser encerrado depois da auditoria.
 - Projeto novo não recebe acesso automático aos dados de outro projeto.
 
 ## Estado atual
 
-Versão 1 do desenho, com a estrutura inicial de pastas registrada. O próximo passo é definir um piloto pequeno, com escopo, métricas e critério de parada, antes de expandir a estrutura.
+Desenho v1 com MVP local corrigido a partir dos pareceres do Muse e publicado com autorização de Washington. O ADR-001 segue como proposta até auditoria final e aprovação expressa dele. Nada neste repositório autoriza produção, contratação, integração externa ou gasto.

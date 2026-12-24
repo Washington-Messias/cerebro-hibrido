@@ -7,6 +7,7 @@ Trilhas de auditoria, incidentes, evidências e métricas que permitem conferir 
 - Modelos de relatório de auditoria e incidente.
 - Métricas resumidas e critérios de alerta.
 - Histórico de correções e resultados.
+- Hash-chain local e âncora externa.
 
 ## O que não entra aqui
 
@@ -15,4 +16,4 @@ Trilhas de auditoria, incidentes, evidências e métricas que permitem conferir 
 
 ## Estado
 
-Estrutura inicial do desenho v1. Nenhuma implementação foi assumida nesta pasta ainda.
+MVP local grava eventos na mesma transação da mudança e verifica a cadeia, com âncora externa opcional.

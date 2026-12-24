@@ -11,9 +11,9 @@ Protocolos para o GPT criticar desenhos, procurar furos e riscos, comparar alter
 ## O que não entra aqui
 
 - Ordens diretas a agentes.
-- Alteração direta do sistema.
+- Alteração direta do sistema ou do repositório sem fluxo autorizado.
 - Segredos, dados pessoais ou dados privados de projetos.
 
 ## Estado
 
-Estrutura inicial do desenho v1. Nenhuma implementação foi assumida nesta pasta ainda.
+Papel preservado: consultoria e auditoria independente, sem autoridade estratégica ou financeira própria.

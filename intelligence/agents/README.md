@@ -12,7 +12,8 @@ Registro e especificação dos agentes: função, projeto, permissões, entradas
 
 - Código-fonte dos agentes, que fica no repositório do próprio projeto.
 - Acesso automático aos dados de outro projeto.
+- Agente econômico, provedor ou modelo específico como se já estivesse aprovado.
 
 ## Estado
 
-Estrutura inicial do desenho v1. Nenhuma implementação foi assumida nesta pasta ainda.
+Área reservada. Nenhum agente econômico de programação está aprovado ou implementado nesta versão.

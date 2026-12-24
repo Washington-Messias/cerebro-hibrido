@@ -5,7 +5,7 @@ Testes da governança, do orquestrador e dos contratos entre coordenação, audi
 ## O que entra aqui
 
 - Casos de permissão, aprovação, escalonamento e separação entre projetos.
-- Testes de contrato e de regressão.
+- Testes de transição, finanças, idempotência, concorrência e auditoria.
 - Dados fictícios e cenários reproduzíveis.
 
 ## O que não entra aqui
@@ -15,4 +15,4 @@ Testes da governança, do orquestrador e dos contratos entre coordenação, audi
 
 ## Estado
 
-Estrutura inicial do desenho v1. Nenhuma implementação foi assumida nesta pasta ainda.
+Suíte local em `unittest`, sem dependência externa.
