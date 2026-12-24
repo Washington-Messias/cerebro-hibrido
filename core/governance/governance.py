@@ -28,7 +28,12 @@ TRANSITIONS = {
 VERDICTS = {"recommend", "approve_with_conditions", "reject", "needs_changes"}
 PERIODS = {"monthly", "annual", "one_time"}
 MAX_AMOUNT_CENTS = 100_000_000_000  # teto de sanidade: 1 bilhão na moeda da autorização
-_CURRENCY_RE = re.compile(r"^[A-Z]{3}$")
+# Moedas aceitas neste beta. Código fora desta lista exige inclusão expressa
+# e teste próprio; três letras maiúsculas, sozinhas, não provam moeda real.
+SUPPORTED_CURRENCIES = {
+    "ARS", "AUD", "BOB", "BRL", "CAD", "CHF", "CLP", "CNY", "COP",
+    "EUR", "GBP", "JPY", "MXN", "PEN", "PYG", "USD", "UYU",
+}
 
 
 def _now(conn):
@@ -397,6 +402,10 @@ def check_provider_authorization(provider, service, product, purpose=None, mode=
             continue
         if mode is not None and row["mode"] != mode:
             continue
+        # Revisão periódica vencida suspende o uso até nova revisão/decisão.
+        # A data review_due é o último dia válido para concluir a revisão.
+        if row["review_due"] and day > row["review_due"]:
+            continue
         return row
     return None
 
@@ -441,8 +450,11 @@ def parse_cents(value):
 
 def _currency(value):
     currency = (value or "").upper()
-    if not _CURRENCY_RE.match(currency):
-        raise GovernanceError("Moeda deve ser código ISO de três letras, ex.: BRL, USD, EUR.")
+    if currency not in SUPPORTED_CURRENCIES:
+        raise GovernanceError(
+            "Moeda não suportada neste beta; use uma de: "
+            + ", ".join(sorted(SUPPORTED_CURRENCIES)) + "."
+        )
     return currency
 
 
@@ -478,6 +490,10 @@ def authorize_expense(provider_authorization_id, purpose, amount_limit, currency
             provider["valid_until"] and valid_until > provider["valid_until"]
         ):
             raise GovernanceError("Validade da despesa fora da autorização do provedor.")
+        if provider["review_due"] and valid_until > provider["review_due"]:
+            raise GovernanceError(
+                "Despesa ultrapassa a data de revisão do provedor; revise antes."
+            )
         cur = conn.execute(
             """INSERT INTO expense_authorizations
               (provider_authorization_id,purpose,amount_limit_cents,currency,billing_period,
@@ -556,20 +572,21 @@ def _billing_period_key(auth, day):
 
 
 def _record_financial_block(authorization_id, reason, actor, details, path):
-    """Registra o bloqueio e o aviso ao Bob em transação própria, para o
+    """Registra o bloqueio e enfileira o aviso ao Bob em transação própria, para o
     registro sobreviver ao rollback da operação bloqueada."""
     conn = transaction(path)
     try:
         cur = conn.execute(
-            """INSERT INTO financial_blocks(authorization_id,reason,actor,notified_to,details,created_at)
-               VALUES(?,?,?,'bob',?,?)""",
+            """INSERT INTO financial_blocks(authorization_id,reason,actor,notified_to,notification_status,details,created_at)
+               VALUES(?,?,?,'bob','pending_local',?,?)""",
             (authorization_id, reason, actor, details, _now(conn)),
         )
         block_id = cur.lastrowid
         append_event(
             conn, "finance.blocked", actor, "expense_authorization",
             authorization_id or 0,
-            {"block_id": block_id, "reason": reason, "notified_to": "bob"},
+            {"block_id": block_id, "reason": reason, "notified_to": "bob",
+             "notification_status": "pending_local"},
         )
         conn.commit()
         return block_id
@@ -607,7 +624,7 @@ def reserve_expense(authorization_id, amount, currency, purpose, idempotency_key
             path,
         )
         raise GovernanceError(
-            f"BLOQUEADO: {reason} Bloqueio #{block_id} registrado e aviso ao Bob gerado."
+            f"BLOQUEADO: {reason} Bloqueio #{block_id} registrado; aviso ao Bob pendente na fila local."
         )
 
     conn = transaction(path)
@@ -635,6 +652,7 @@ def reserve_expense(authorization_id, amount, currency, purpose, idempotency_key
             or provider["purpose"] != auth["purpose"]
             or not (provider["valid_from"] <= day)
             or (provider["valid_until"] and day > provider["valid_until"])
+            or (provider["review_due"] and day > provider["review_due"])
         ):
             conn.rollback()
             blocked("provedor revogado, expirado ou incompatível com a despesa.")
@@ -719,8 +737,10 @@ def reserve_expense(authorization_id, amount, currency, purpose, idempotency_key
 
 
 def settle_expense(reservation_id, consumed=True, path=None, *, actual_amount=None,
-                   actor="orchestrator", reason=""):
+                   actor="orchestrator", reason="", on_date=None):
     _require_text([actor], "Ator obrigatório.")
+    day = on_date or date.today().isoformat()
+    _date(day, "on_date")
     conn = transaction(path)
     try:
         row = conn.execute(
@@ -728,6 +748,21 @@ def settle_expense(reservation_id, consumed=True, path=None, *, actual_amount=No
         ).fetchone()
         if not row or row["state"] != "reserved":
             raise GovernanceError("Reserva inexistente ou já encerrada.")
+        if row["expires_at"] and day > row["expires_at"]:
+            conn.execute(
+                """UPDATE expense_ledger
+                   SET state='released',actual_amount_cents=0,settled_by='orchestrator',
+                       settle_reason='reserva expirada antes da liquidação',updated_at=?
+                   WHERE id=? AND state='reserved'""",
+                (_now(conn), reservation_id),
+            )
+            append_event(conn, "finance.expense_released", "orchestrator",
+                         "expense_reservation", reservation_id,
+                         {"reason": "expired_before_settlement", "on_date": day})
+            conn.commit()
+            raise GovernanceError(
+                "Reserva expirada antes da liquidação; teto liberado, nada consumido."
+            )
         if consumed:
             actual_cents = (
                 parse_cents(actual_amount) if actual_amount is not None

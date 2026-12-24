@@ -124,6 +124,7 @@ class GovernanceTests(unittest.TestCase):
         blocks = list_financial_blocks(self.db)
         self.assertEqual(len(blocks), 1)
         self.assertEqual(blocks[0]["notified_to"], "bob")
+        self.assertEqual(blocks[0]["notification_status"], "pending_local")
         self.assertIn("provedor", blocks[0]["reason"])
 
     def test_free_provider_permanent_with_review(self):
@@ -134,10 +135,15 @@ class GovernanceTests(unittest.TestCase):
         )
         row = check_provider_authorization(
             "Google", "Gemini API", "modelo gratuito",
-            purpose="testes", mode="free", on_date="2030-01-01", path=self.db,
+            purpose="testes", mode="free", on_date="2027-06-24", path=self.db,
         )
         self.assertIsNotNone(row)
         self.assertEqual(row["id"], aid)
+        # Depois da data de revisão, o uso fica suspenso até nova revisão.
+        self.assertIsNone(check_provider_authorization(
+            "Google", "Gemini API", "modelo gratuito",
+            purpose="testes", mode="free", on_date="2027-06-25", path=self.db,
+        ))
         with self.assertRaises(GovernanceError):
             authorize_provider(
                 "X", "Y", "Z", "testes", "free", "2026-12-24", None,
@@ -217,6 +223,49 @@ class GovernanceTests(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             verify_chain(missing)
         self.assertFalse(missing.exists())
+
+    def test_unsupported_currency_is_rejected(self):
+        pa, _ = self.paid_authorizations()
+        for currency in ("XXX", "ZZZ", "BR", "BRLX"):
+            with self.assertRaises(GovernanceError):
+                authorize_expense(
+                    pa, "inference", "5", currency, "monthly", "2026-01-01",
+                    "2027-12-31", "founder", "team", "benefit", "wallet",
+                    "APR-CUR", self.db,
+                )
+
+    def test_expired_reservation_cannot_settle_as_consumed(self):
+        _, ea = self.paid_authorizations()
+        rid = reserve_expense(
+            ea, "5", "BRL", "inference", "key-expire-settle", "2026-12-24",
+            self.db, expires_at="2026-12-25",
+        )
+        with self.assertRaises(GovernanceError):
+            settle_expense(
+                rid, consumed=True, path=self.db, actual_amount="5",
+                actor="bob", reason="tarde", on_date="2026-12-26",
+            )
+        with connect(self.db) as c:
+            row = c.execute(
+                "SELECT state, actual_amount_cents FROM expense_ledger WHERE id=?",
+                (rid,),
+            ).fetchone()
+        self.assertEqual(row["state"], "released")
+        self.assertEqual(row["actual_amount_cents"], 0)
+
+    def test_migration_creates_backup_and_sets_version(self):
+        legacy = Path(self.tmp.name) / "legacy.db"
+        initialize(legacy)
+        with connect(legacy) as c:
+            c.execute("ALTER TABLE financial_blocks DROP COLUMN notification_status")
+            c.execute("PRAGMA user_version=0")
+        initialize(legacy)
+        backups = list(Path(self.tmp.name).glob("legacy.db.backup-*"))
+        self.assertEqual(len(backups), 1)
+        with connect(legacy) as c:
+            self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], 1)
+            cols = {r[1] for r in c.execute("PRAGMA table_info(financial_blocks)")}
+        self.assertIn("notification_status", cols)
 
 
 if __name__ == "__main__":

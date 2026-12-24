@@ -82,7 +82,7 @@ A versão corrigida da v2 traz um MVP local em Python, sem dependência externa,
 - governança financeira com autorização de provedor e de despesa separadas;
 - provedor gratuito permanente com revisão periódica, conforme ajuste aprovado por Washington;
 - ledger de reservas/consumos com teto acumulado, idempotência, expiração e valor real;
-- bloqueio financeiro registrado, com aviso ao Bob;
+- bloqueio financeiro registrado, com aviso ao Bob pendente na fila local;
 - trilha de auditoria hash-chain com exportação e verificação de âncora externa.
 
 ```bash
@@ -118,4 +118,18 @@ Ver `docs/OPERACAO-MVP.md` para o fluxo completo e `docs/ADR-001-arquitetura-ini
 
 ## Estado atual
 
-MVP local corrigido e publicado com autorização de Washington; arquitetura e papéis atualizados conforme a visão final definida por ele. O ADR-001 segue como proposta até auditoria final e aprovação expressa dele. Nada neste repositório autoriza produção, contratação, integração externa ou gasto.
+MVP local corrigido e publicado com autorização de Washington; arquitetura e papéis atualizados conforme a visão final definida por ele; Beta 0.1 de governança integrado como complemento, ainda manual e sem APIs. O ADR-001 segue como proposta até auditoria final e aprovação expressa dele. Nada neste repositório autoriza produção, contratação, integração externa ou gasto.
+
+## Beta 0.1 — governança e colaboração
+
+Complemento do MVP integrado com autorização de Washington em 24/12/2026:
+piloto manual e fechado usando o ADR-001 como primeiro caso, sem API do Muse,
+sem API do GPT, sem gasto e sem autonomia. Washington ainda medeia os pareceres;
+o orquestrador registra versões, pareceres, decisão, estados e auditoria.
+
+```bash
+python scripts/beta_preflight.py
+```
+
+Ver `beta/PLANO-BETA-0.1.md`, `beta/ROTEIRO-ADR-001.md`,
+`beta/REGISTRO-PILOTO.md` e `beta/PENDENCIAS-ANTES-DE-AUTONOMIA.md`.

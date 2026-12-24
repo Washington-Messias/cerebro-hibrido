@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import os
+import shutil
 import sqlite3
+from datetime import datetime, timezone
 from pathlib import Path
 
 SCHEMA = """
@@ -66,7 +68,10 @@ CREATE TABLE IF NOT EXISTS expense_ledger (
 CREATE TABLE IF NOT EXISTS financial_blocks (
  id INTEGER PRIMARY KEY AUTOINCREMENT,
  authorization_id INTEGER, reason TEXT NOT NULL, actor TEXT NOT NULL,
- notified_to TEXT NOT NULL DEFAULT 'bob', details TEXT NOT NULL DEFAULT '',
+ notified_to TEXT NOT NULL DEFAULT 'bob',
+ notification_status TEXT NOT NULL DEFAULT 'pending_local'
+ CHECK(notification_status IN ('pending_local','delivered','acknowledged')),
+ details TEXT NOT NULL DEFAULT '',
  created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS audit_events (
@@ -90,6 +95,9 @@ _ADDED_COLUMNS = {
         "revoked_by": "TEXT",
         "revoked_at": "TEXT",
         "revoke_reason": "TEXT",
+    },
+    "financial_blocks": {
+        "notification_status": "TEXT NOT NULL DEFAULT 'pending_local'",
     },
     "expense_ledger": {
         "actual_amount_cents": "INTEGER",
@@ -127,8 +135,23 @@ def _columns(conn, table: str) -> set[str]:
     return {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
 
 
+SCHEMA_VERSION = 1
+
+
+def _backup_before_migration(target: Path) -> Path:
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    backup = target.with_name(f"{target.name}.backup-{stamp}")
+    suffix = 1
+    while backup.exists():
+        backup = target.with_name(f"{target.name}.backup-{stamp}-{suffix}")
+        suffix += 1
+    shutil.copy2(target, backup)
+    return backup
+
+
 def initialize(path=None) -> Path:
     target = _target(path)
+    existed = target.exists() and target.stat().st_size > 0
     with connect(target) as conn:
         existing = {
             row[0]
@@ -139,12 +162,23 @@ def initialize(path=None) -> Path:
                 "Banco de formato antigo detectado. Faça backup e migre com plano próprio; "
                 "o inicializador não altera esse banco."
             )
+        version = conn.execute("PRAGMA user_version").fetchone()[0]
+        if version > SCHEMA_VERSION:
+            raise RuntimeError(
+                f"Banco em versão {version}, mais nova que a suportada ({SCHEMA_VERSION}); "
+                "não alterado."
+            )
+        needs_migration = existed and bool(existing) and version < SCHEMA_VERSION
+        if needs_migration:
+            conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            _backup_before_migration(target)
         conn.executescript(SCHEMA)
         for table, columns in _ADDED_COLUMNS.items():
             present = _columns(conn, table)
             for name, definition in columns.items():
                 if name not in present:
                     conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {definition}")
+        conn.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
     return target
 
 

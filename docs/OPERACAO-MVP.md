@@ -52,7 +52,7 @@ python -m core.orchestrator finance settle 1 --actual-amount 2.50 --actor bob --
 python -m core.orchestrator finance blocks
 ```
 
-Bloqueio financeiro registra motivo e gera aviso ao Bob na tabela `financial_blocks` e na trilha de auditoria. O MVP não faz pagamento, não cadastra cartão e não chama API.
+Bloqueio financeiro registra motivo e enfileira o aviso ao Bob na tabela `financial_blocks` (`notification_status='pending_local'`) e na trilha de auditoria; isso não declara mensagem entregue. O MVP não faz pagamento, não cadastra cartão e não chama API.
 
 ## Auditoria e âncora
 
@@ -69,5 +69,14 @@ Guarde a âncora fora do banco e fora da mesma máquina. Sem âncora externa pre
 
 - CLI não autentica criptograficamente o ator; nome informado é metadado.
 - SQLite local não é adequado para múltiplos hosts concorrentes nem produção sem revisão adicional.
-- Banco de formato antigo não é migrado automaticamente; faça backup e plano de migração.
+- Migração aditiva de banco em versão anterior cria backup automático e registra a versão; formato antigo incompatível ou banco mais novo que o suportado é recusado sem alteração.
 - Nenhum conector externo está implementado ou autorizado por este MVP.
+
+
+## Beta 0.1
+
+```bash
+python scripts/beta_preflight.py
+```
+
+O preflight roda a suíte e smoke tests em banco temporário. O piloto do ADR-001 segue `beta/ROTEIRO-ADR-001.md`; criar a proposta draft exige ordem expressa de Washington e `--confirm-create`. Moedas aceitas são apenas as de `SUPPORTED_CURRENCIES`; reserva expirada não liquida como consumo; revisão de provedor gratuito vencida suspende o uso até nova revisão.

@@ -137,6 +137,7 @@ def parser():
     settle.add_argument("--actual-amount")
     settle.add_argument("--actor", default="orchestrator")
     settle.add_argument("--reason", default="")
+    settle.add_argument("--on-date")
 
     fs.add_parser("blocks")
 
@@ -259,7 +260,7 @@ def main(argv=None):
                 settle_expense(
                     args.id, consumed=not args.released,
                     actual_amount=args.actual_amount, actor=args.actor,
-                    reason=args.reason,
+                    reason=args.reason, on_date=args.on_date,
                 )
                 print("Reserva encerrada.")
             elif args.finance_sub == "blocks":
