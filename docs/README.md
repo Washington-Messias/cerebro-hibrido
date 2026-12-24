@@ -13,6 +13,10 @@ Arquitetura, decisões, guias de operação e desenho do piloto do Cérebro Híb
 - Informação privada, segredos ou dados pessoais.
 - Documentação que prometa implementação ainda não feita.
 
+## Decisões
+
+- [ADR-001 — Arquitetura inicial do Cérebro Híbrido](ADR-001-arquitetura-inicial.md) — proposta, aguardando auditoria do GPT e aprovação de Washington.
+
 ## Estado
 
 Estrutura inicial do desenho v1. Nenhuma implementação foi assumida nesta pasta ainda.
