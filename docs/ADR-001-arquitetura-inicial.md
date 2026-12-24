@@ -49,11 +49,18 @@ O MVP local usa SQLite, sem dependência externa, rede, API ou pagamento. SQLite
 - Cada versão tem hash do conteúdo.
 - Pareceres de Muse e GPT são append-only e ligados à versão/hash avaliados.
 - Parecer `reject` ou `needs_changes` exige nova versão da proposta antes de novo parecer favorável daquele agente.
-- Envio ao fundador exige pareceres vigentes dos dois, sem rejeição nem pedido de alteração pendente.
+- Envio ao fundador pelo fluxo normal exige pareceres vigentes dos dois, sem rejeição nem pedido de alteração pendente, e consenso explícito registrado dos dois sobre a mesma versão/hash.
+- Sem consenso, a execução fica suspensa e o impasse é encaminhado a Washington com pareceres, divergências, riscos e alternativas; a decisão expressa dele prevalece.
 - Decisão do fundador fica ligada à versão/hash aprovados.
 - Execução só começa após aprovação; estados terminais não reabrem.
 
-### 4. Memória em duas camadas
+### 4. Consenso e impasse
+
+Mudança material exige pareceres independentes de GPT e Muse, debate com resposta aos pontos do outro e registro explícito de consenso técnico/operacional antes da execução. Consenso não substitui aprovação de Washington. Rotina já autorizada e correção de erro dentro do escopo não exigem novo ciclo, mas ficam registradas; se revelarem mudança material, a parte afetada entra no fluxo completo. A proposta pode nascer de Washington, do GPT ou do Muse, sem quem propõe ser o único a avaliar.
+
+O orquestrador implementa a trava com `consensus_records` append-only e envio de impasse ao fundador. Procedimento canônico em `docs/GOVERNANCA-CONSENSO-GPT-MUSE.md`. Esta seção não aprova o ADR inteiro, que segue proposta até auditoria final e decisão de Washington.
+
+### 5. Memória em duas camadas
 
 **Camada comum de governança:** identidades e permissões de agentes, propostas, pareceres, decisões, regras gerais, auditorias, incidentes, custos, métricas resumidas, aprendizados e relatórios autorizados.
 
@@ -61,7 +68,7 @@ O MVP local usa SQLite, sem dependência externa, rede, API ou pagamento. SQLite
 
 Registros da camada comum devem separar tipo e estado e guardar origem, agente, projeto, datas, evidência e referência de substituição. Opinião de agente não vira decisão ou regra sem aprovação e mudança explícita de estado.
 
-### 5. Governança financeira
+### 6. Governança financeira
 
 Vale a política registrada em `core/governance/governanca-financeira.md`, incluindo os ajustes aprovados por Washington em 24/12/2026:
 
@@ -76,7 +83,7 @@ Vale a política registrada em `core/governance/governanca-financeira.md`, inclu
 
 O MVP implementa autorizações separadas, revogação, ledger de reservas/consumos com teto acumulado por ciclo, idempotência, expiração de reserva, liquidação com valor real e registro de bloqueios. Ele não chama APIs nem realiza pagamentos; nenhum conector futuro pode consumir autorização sem passar por esse controle.
 
-### 6. Segurança, permissões e auditoria
+### 7. Segurança, permissões e auditoria
 
 - Identidade e permissões próprias por agente, com privilégio mínimo.
 - Leitura e escrita separadas; auditoria não implica escrita.
@@ -89,7 +96,7 @@ O MVP implementa autorizações separadas, revogação, ledger de reservas/consu
 
 Limitação explícita: o MVP local não autentica criptograficamente quem informa o ator na CLI. Nome de ator é metadado, não prova de identidade. Autenticação real é requisito antes de múltiplos usuários/agentes ou produção.
 
-### 7. Estrutura
+### 8. Estrutura
 
 Mantém-se a estrutura definida por Washington:
 
@@ -114,7 +121,7 @@ cerebro-hibrido/
 
 Não serão criadas agora pastas para Ollama ou gerenciador de modelos. Elas só entram se um piloto demonstrar gargalo real que modelo local resolva melhor, com hardware, qualidade e custo avaliados.
 
-### 8. Alternativas consideradas
+### 9. Alternativas consideradas
 
 - **Três repositórios desde o início:** rejeitado por enquanto; estrutura antes de volume.
 - **Um banco único com todos os projetos:** rejeitado; quebra isolamento.

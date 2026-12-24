@@ -16,6 +16,10 @@ class GovernanceTests(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
+    def consensus(self, pid):
+        record_consensus(pid, "gpt", "consensus", "concordo", self.db)
+        record_consensus(pid, "muse", "consensus", "viável", self.db)
+
     def proposal(self):
         return create_proposal(
             "t", "o", "b", "r", "zero", "founder", "scope", "criteria", "core", self.db
@@ -36,6 +40,7 @@ class GovernanceTests(unittest.TestCase):
         p = self.proposal()
         add_review(p, "muse", "recommend", "ok", self.db)
         add_review(p, "gpt", "recommend", "ok", self.db)
+        self.consensus(p)
         submit_for_decision(p, path=self.db)
         decide(p, "reject", "founder", "no", self.db)
         with self.assertRaises(GovernanceError):
@@ -45,6 +50,7 @@ class GovernanceTests(unittest.TestCase):
         p = self.proposal()
         add_review(p, "muse", "recommend", "ok", self.db)
         add_review(p, "gpt", "recommend", "ok", self.db)
+        self.consensus(p)
         submit_for_decision(p, path=self.db)
         decide(p, "approve", "founder", "ok", self.db)
         start_execution(p, path=self.db)
@@ -79,6 +85,7 @@ class GovernanceTests(unittest.TestCase):
             submit_for_decision(p, path=self.db)  # pareceres da v1 não valem
         add_review(p, "muse", "recommend", "ok v2", self.db)
         add_review(p, "gpt", "recommend", "ok v2", self.db)
+        self.consensus(p)
         submit_for_decision(p, path=self.db)
 
     def test_money_rejects_nan_inf_and_huge(self):
@@ -263,9 +270,54 @@ class GovernanceTests(unittest.TestCase):
         backups = list(Path(self.tmp.name).glob("legacy.db.backup-*"))
         self.assertEqual(len(backups), 1)
         with connect(legacy) as c:
-            self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], 1)
+            self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], 2)
             cols = {r[1] for r in c.execute("PRAGMA table_info(financial_blocks)")}
         self.assertIn("notification_status", cols)
+
+    def test_submit_requires_explicit_consensus_from_both(self):
+        p = self.proposal()
+        add_review(p, "gpt", "recommend", "proposta", self.db)
+        add_review(p, "muse", "recommend", "viável", self.db)
+        with self.assertRaises(GovernanceError):
+            submit_for_decision(p, path=self.db)
+        record_consensus(p, "gpt", "consensus", "concordo", self.db)
+        with self.assertRaises(GovernanceError):
+            submit_for_decision(p, path=self.db)
+        record_consensus(p, "muse", "consensus", "concordo", self.db)
+        submit_for_decision(p, path=self.db)
+
+    def test_no_consensus_goes_to_founder_as_impasse(self):
+        p = self.proposal()
+        add_review(p, "gpt", "recommend", "proposta", self.db)
+        add_review(p, "muse", "approve_with_conditions", "risco", self.db)
+        record_consensus(p, "gpt", "consensus", "manter", self.db)
+        record_consensus(p, "muse", "no_consensus", "divergência", self.db)
+        with self.assertRaises(GovernanceError):
+            submit_for_decision(p, path=self.db)
+        submit_for_decision(
+            p, path=self.db, founder_impasse=True,
+            impasse_reason="divergência técnica não resolvida",
+        )
+        decide(p, "approve", "founder", "decisão expressa do fundador", self.db)
+
+    def test_consensus_is_append_only_and_version_bound(self):
+        p = self.proposal()
+        add_review(p, "gpt", "needs_changes", "corrige", self.db)
+        add_review(p, "muse", "recommend", "ok", self.db)
+        with self.assertRaises(GovernanceError):
+            record_consensus(p, "gpt", "consensus", "cedo demais", self.db)
+        record_consensus(p, "muse", "no_consensus", "aguardar correção", self.db)
+        revise_proposal(
+            p, "t2", "o", "b", "r", "zero", "scope2", "criteria", "core",
+            actor="gpt", path=self.db,
+        )
+        add_review(p, "gpt", "recommend", "ok v2", self.db)
+        add_review(p, "muse", "recommend", "ok v2", self.db)
+        with self.assertRaises(GovernanceError):
+            submit_for_decision(p, path=self.db)  # consenso da v1 não vale
+        self.consensus(p)
+        submit_for_decision(p, path=self.db)
+        self.assertEqual(len(list_consensus(p, self.db)), 3)
 
 
 if __name__ == "__main__":

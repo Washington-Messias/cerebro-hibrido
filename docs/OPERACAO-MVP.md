@@ -17,6 +17,8 @@ python -m core.orchestrator proposal create   --title "Título" --objective "Obj
 
 python -m core.orchestrator review 1 --agent muse --verdict recommend --notes "Parecer do Muse."
 python -m core.orchestrator review 1 --agent gpt --verdict approve_with_conditions --notes "Auditoria do GPT."
+python -m core.orchestrator consensus 1 --agent gpt --position consensus --notes "Concordo com a versão vigente."
+python -m core.orchestrator consensus 1 --agent muse --position consensus --notes "Viável no escopo aprovado."
 python -m core.orchestrator submit 1
 python -m core.orchestrator decide 1 --decision approve --founder "Washington" --notes "Aprovação limitada ao escopo."
 python -m core.orchestrator start 1
@@ -80,3 +82,12 @@ python scripts/beta_preflight.py
 ```
 
 O preflight roda a suíte e smoke tests em banco temporário. O piloto do ADR-001 segue `beta/ROTEIRO-ADR-001.md`; criar a proposta draft exige ordem expressa de Washington e `--confirm-create`. Moedas aceitas são apenas as de `SUPPORTED_CURRENCIES`; reserva expirada não liquida como consumo; revisão de provedor gratuito vencida suspende o uso até nova revisão.
+
+Sem consenso, o envio normal é bloqueado. Para encaminhar o impasse a Washington:
+
+```bash
+python -m core.orchestrator consensus 1 --agent muse --position no_consensus --notes "Divergência registrada."
+python -m core.orchestrator submit 1 --founder-impasse --impasse-reason "Divergência técnica não resolvida."
+```
+
+Consenso é append-only e ligado à versão/hash; nova versão exige novos pareceres e novo consenso.

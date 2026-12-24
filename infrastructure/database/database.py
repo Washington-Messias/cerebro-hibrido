@@ -33,6 +33,14 @@ CREATE TABLE IF NOT EXISTS reviews (
  verdict TEXT NOT NULL CHECK(verdict IN ('recommend','approve_with_conditions','reject','needs_changes')),
  notes TEXT NOT NULL, created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS consensus_records (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ proposal_id INTEGER NOT NULL REFERENCES proposals(id),
+ proposal_version INTEGER NOT NULL, proposal_hash TEXT NOT NULL,
+ agent TEXT NOT NULL CHECK(agent IN ('muse','gpt')),
+ position TEXT NOT NULL CHECK(position IN ('consensus','no_consensus')),
+ notes TEXT NOT NULL, created_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS provider_authorizations (
  id INTEGER PRIMARY KEY AUTOINCREMENT, provider TEXT NOT NULL, service TEXT NOT NULL,
  product TEXT NOT NULL, purpose TEXT NOT NULL, mode TEXT NOT NULL CHECK(mode IN ('free','paid')),
@@ -80,6 +88,7 @@ CREATE TABLE IF NOT EXISTS audit_events (
  previous_hash TEXT NOT NULL, event_hash TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_reviews_proposal ON reviews(proposal_id, agent, id);
+CREATE INDEX IF NOT EXISTS idx_consensus_proposal ON consensus_records(proposal_id, agent, id);
 CREATE INDEX IF NOT EXISTS idx_ledger_auth_period ON expense_ledger(authorization_id, period_key, state);
 """
 
@@ -135,7 +144,7 @@ def _columns(conn, table: str) -> set[str]:
     return {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
 
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 
 def _backup_before_migration(target: Path) -> Path:

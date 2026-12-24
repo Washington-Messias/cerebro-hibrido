@@ -15,8 +15,10 @@ from core.governance.governance import (
     decide,
     finish_execution,
     get_proposal,
+    list_consensus,
     list_financial_blocks,
     list_proposals,
+    record_consensus,
     reserve_expense,
     revise_proposal,
     revoke_expense_authorization,
@@ -64,9 +66,17 @@ def parser():
     )
     review.add_argument("--notes", required=True)
 
+    consensus = s.add_parser("consensus")
+    consensus.add_argument("id", type=int)
+    consensus.add_argument("--agent", choices=["gpt", "muse"], required=True)
+    consensus.add_argument("--position", choices=["consensus", "no_consensus"], required=True)
+    consensus.add_argument("--notes", required=True)
+
     submit = s.add_parser("submit")
     submit.add_argument("id", type=int)
     submit.add_argument("--actor", default="muse")
+    submit.add_argument("--founder-impasse", action="store_true")
+    submit.add_argument("--impasse-reason", default="")
 
     decision = s.add_parser("decide")
     decision.add_argument("id", type=int)
@@ -165,7 +175,7 @@ def main(argv=None):
                 tables = [
                     "proposals", "reviews", "provider_authorizations",
                     "expense_authorizations", "expense_ledger",
-                    "financial_blocks", "audit_events",
+                    "financial_blocks", "audit_events", "consensus_records",
                 ]
                 counts = {
                     t: c.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
@@ -195,6 +205,9 @@ def main(argv=None):
                 print("Pareceres:")
                 for review in reviews:
                     _print_row(review)
+                print("Consenso:")
+                for record in list_consensus(args.id):
+                    _print_row(record)
             else:
                 for proposal in list_proposals():
                     print(
@@ -204,9 +217,15 @@ def main(argv=None):
         elif args.cmd == "review":
             add_review(args.id, args.agent, args.verdict, args.notes)
             print("Parecer append-only registrado.")
+        elif args.cmd == "consensus":
+            record_consensus(args.id, args.agent, args.position, args.notes)
+            print("Posição de consenso registrada.")
         elif args.cmd == "submit":
-            submit_for_decision(args.id, args.actor)
-            print("Enviado ao fundador.")
+            submit_for_decision(
+                args.id, args.actor, founder_impasse=args.founder_impasse,
+                impasse_reason=args.impasse_reason,
+            )
+            print("Impasse enviado ao fundador." if args.founder_impasse else "Enviado ao fundador.")
         elif args.cmd == "decide":
             decide(args.id, args.decision, args.founder, args.notes)
             print("Decisão registrada.")

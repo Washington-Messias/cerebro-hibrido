@@ -27,6 +27,7 @@ TRANSITIONS = {
 }
 VERDICTS = {"recommend", "approve_with_conditions", "reject", "needs_changes"}
 PERIODS = {"monthly", "annual", "one_time"}
+CONSENSUS_POSITIONS = {"consensus", "no_consensus"}
 MAX_AMOUNT_CENTS = 100_000_000_000  # teto de sanidade: 1 bilhão na moeda da autorização
 # Moedas aceitas neste beta. Código fora desta lista exige inclusão expressa
 # e teste próprio; três letras maiúsculas, sozinhas, não provam moeda real.
@@ -226,20 +227,78 @@ def add_review(pid, agent, verdict, notes, path=None):
         conn.close()
 
 
-def submit_for_decision(pid, actor="muse", path=None):
+def _latest_by_agent(conn, table, pid):
+    rows = conn.execute(
+        f"SELECT * FROM {table} WHERE proposal_id=? ORDER BY id DESC", (pid,)
+    ).fetchall()
+    latest = {}
+    for row in rows:
+        latest.setdefault(row["agent"], row)
+    return latest
+
+
+def record_consensus(pid, agent, position, notes, path=None):
+    """Registra, sem sobrescrever, a posição explícita de um agente sobre
+    consenso técnico/operacional na versão vigente da proposta."""
+    agent = (agent or "").lower()
+    if agent not in {"muse", "gpt"}:
+        raise GovernanceError("Agente deve ser muse ou gpt.")
+    if position not in CONSENSUS_POSITIONS:
+        raise GovernanceError("Posição deve ser consensus ou no_consensus.")
+    _require_text([notes], "Registro de consenso sem conteúdo.")
+    conn = transaction(path)
+    try:
+        p = _proposal(conn, pid)
+        if p["status"] != "under_review":
+            raise GovernanceError("Consenso só pode ser registrado durante a revisão.")
+        reviews = _latest_by_agent(conn, "reviews", pid)
+        if set(reviews) != {"muse", "gpt"} or any(
+            r["proposal_version"] != p["version"] or r["proposal_hash"] != p["content_hash"]
+            for r in reviews.values()
+        ):
+            raise GovernanceError("Exige pareceres vigentes de Muse e GPT antes do consenso.")
+        if position == "consensus" and any(
+            r["verdict"] in {"reject", "needs_changes"} for r in reviews.values()
+        ):
+            raise GovernanceError(
+                "Não há consenso registrável com rejeição ou pedido de alteração vigente."
+            )
+        cur = conn.execute(
+            """INSERT INTO consensus_records
+              (proposal_id,proposal_version,proposal_hash,agent,position,notes,created_at)
+              VALUES(?,?,?,?,?,?,?)""",
+            (pid, p["version"], p["content_hash"], agent, position, notes, _now(conn)),
+        )
+        append_event(
+            conn, "proposal.consensus_recorded", agent, "proposal", pid,
+            {"record_id": cur.lastrowid, "position": position,
+             "version": p["version"], "hash": p["content_hash"]},
+        )
+        conn.commit()
+        return cur.lastrowid
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
+def list_consensus(pid, path=None):
+    with connect(path, create=False) as c:
+        _proposal(c, pid)
+        return c.execute(
+            "SELECT * FROM consensus_records WHERE proposal_id=? ORDER BY id", (pid,)
+        ).fetchall()
+
+
+def submit_for_decision(pid, actor="muse", path=None, *, founder_impasse=False,
+                        impasse_reason=""):
     conn = transaction(path)
     try:
         p = _proposal(conn, pid)
         if p["status"] != "under_review":
             raise GovernanceError("Somente proposta em revisão pode ser enviada.")
-        rows = conn.execute(
-            "SELECT agent,verdict,proposal_version,proposal_hash FROM reviews "
-            "WHERE proposal_id=? ORDER BY id DESC",
-            (pid,),
-        ).fetchall()
-        latest = {}
-        for row in rows:
-            latest.setdefault(row["agent"], row)
+        latest = _latest_by_agent(conn, "reviews", pid)
         if set(latest) != {"muse", "gpt"}:
             raise GovernanceError("Exige parecer independente de Muse e GPT.")
         if any(
@@ -247,12 +306,36 @@ def submit_for_decision(pid, actor="muse", path=None):
             for r in latest.values()
         ):
             raise GovernanceError("Parecer desatualizado: revisar a versão vigente.")
-        if any(r["verdict"] in {"reject", "needs_changes"} for r in latest.values()):
-            raise GovernanceError("Há rejeição ou pedido de alteração.")
-        _transition(
-            conn, pid, "under_review", "awaiting_founder", actor, "proposal.submitted",
-            {"version": p["version"], "hash": p["content_hash"]},
+        consensus = _latest_by_agent(conn, "consensus_records", pid)
+        current_consensus = {
+            agent: row for agent, row in consensus.items()
+            if row["proposal_version"] == p["version"]
+            and row["proposal_hash"] == p["content_hash"]
+        }
+        has_consensus = (
+            set(current_consensus) == {"muse", "gpt"}
+            and all(r["position"] == "consensus" for r in current_consensus.values())
+            and not any(r["verdict"] in {"reject", "needs_changes"} for r in latest.values())
         )
+        if founder_impasse:
+            _require_text([impasse_reason], "Impasse ao fundador exige motivo registrado.")
+            if has_consensus:
+                raise GovernanceError("Há consenso vigente; envie pelo fluxo normal.")
+            event = "proposal.impasse_submitted"
+            payload = {"version": p["version"], "hash": p["content_hash"],
+                       "impasse_reason": impasse_reason}
+        else:
+            if any(r["verdict"] in {"reject", "needs_changes"} for r in latest.values()):
+                raise GovernanceError("Há rejeição ou pedido de alteração.")
+            if not has_consensus:
+                raise GovernanceError(
+                    "Sem consenso técnico/operacional registrado dos dois agentes; "
+                    "debata, revise ou encaminhe o impasse ao fundador."
+                )
+            event = "proposal.submitted"
+            payload = {"version": p["version"], "hash": p["content_hash"],
+                       "consensus": True}
+        _transition(conn, pid, "under_review", "awaiting_founder", actor, event, payload)
         conn.commit()
     except Exception:
         conn.rollback()

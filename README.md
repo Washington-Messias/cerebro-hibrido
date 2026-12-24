@@ -76,6 +76,7 @@ A versão corrigida da v2 traz um MVP local em Python, sem dependência externa,
 
 - propostas com escopo, critérios de sucesso, projeto, versão e hash;
 - pareceres append-only de Muse e GPT ligados à versão avaliada;
+- consenso explícito dos dois agentes como trava do envio normal, com impasse encaminhado a Washington;
 - revisão de proposta gerando nova versão após pedido de correção;
 - decisão do fundador ligada à versão/hash aprovados;
 - execução somente após aprovação, com estados terminais que não reabrem;
@@ -118,7 +119,7 @@ Ver `docs/OPERACAO-MVP.md` para o fluxo completo e `docs/ADR-001-arquitetura-ini
 
 ## Estado atual
 
-MVP local corrigido e publicado com autorização de Washington; arquitetura e papéis atualizados conforme a visão final definida por ele; Beta 0.1 de governança integrado como complemento, ainda manual e sem APIs. O ADR-001 segue como proposta até auditoria final e aprovação expressa dele. Nada neste repositório autoriza produção, contratação, integração externa ou gasto.
+MVP local corrigido e publicado com autorização de Washington; arquitetura e papéis atualizados conforme a visão final definida por ele; Beta 0.1 de governança integrado como complemento, ainda manual e sem APIs; governança de consenso integrada e implementada no orquestrador. O ADR-001 segue como proposta até auditoria final e aprovação expressa dele. Nada neste repositório autoriza produção, contratação, integração externa ou gasto.
 
 ## Beta 0.1 — governança e colaboração
 
@@ -133,3 +134,11 @@ python scripts/beta_preflight.py
 
 Ver `beta/PLANO-BETA-0.1.md`, `beta/ROTEIRO-ADR-001.md`,
 `beta/REGISTRO-PILOTO.md` e `beta/PENDENCIAS-ANTES-DE-AUTONOMIA.md`.
+
+## Processo de definição técnica e consenso
+
+- **GPT — direção técnica:** define a direção dentro dos objetivos aprovados, avalia viabilidade, planeja, elabora estratégia e propõe a solução.
+- **Muse — validação independente e operação:** também planeja; verifica executabilidade, limitações, dependências, riscos e condições, registra parecer próprio e, após consenso e autorizações, executa, testa e apresenta evidências.
+- **Washington — autoridade final:** decide impasses e aprova estratégia, escopo e ações sensíveis.
+
+Mudança material exige pareceres independentes, debate e consenso explícito de GPT e Muse antes da execução. Sem consenso, o impasse vai a Washington. Consenso não substitui aprovação dele. Rotina já autorizada e correção de erro dentro do escopo não param para novo consenso, mas ficam registradas. Procedimento completo em `docs/GOVERNANCA-CONSENSO-GPT-MUSE.md`.

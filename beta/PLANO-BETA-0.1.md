@@ -80,6 +80,7 @@ Fora do escopo:
 ## Critérios de sucesso
 
 - parecer GPT e parecer Muse registrados separadamente, na mesma versão;
+- consenso explícito dos dois registrado, ou impasse encaminhado a Washington;
 - concordâncias, divergências e riscos explicitados;
 - decisão expressa de Washington registrada para a versão/hash avaliados;
 - nenhuma ação fora do escopo aprovado;
@@ -93,3 +94,16 @@ Tempo total do ciclo; rodadas; intervenções de Washington além de comandar,
 revisar e decidir; divergências relevantes; defeitos/riscos encontrados antes da
 execução; correções aceitas e rejeitadas com motivo; comandos e testes
 executados; custo adicional efetivo.
+
+## Fluxo de pareceres, consenso e escalonamento
+
+1. Washington abre a tarefa e define objetivo, limites e escopo inicial; a proposta pode nascer dele, do GPT ou do Muse.
+2. GPT registra estratégia, proposta técnica, etapas, riscos, dependências e critérios de aceitação.
+3. Muse analisa independentemente e registra parecer sobre executabilidade, condições, limitações e riscos.
+4. Os dois respondem aos pontos um do outro, registram concordâncias e divergências e buscam consenso.
+5. Cada agente registra explicitamente `consensus` ou `no_consensus` na versão vigente.
+6. Sem consenso, não há envio normal nem execução: o impasse vai a Washington.
+7. Com consenso, a proposta segue para as aprovações de Washington; só então Muse executa o escopo autorizado, testa e entrega evidências.
+8. GPT e Muse avaliam o resultado e registram falhas, desvios e aprendizados.
+
+Rotina já autorizada e correção de erro dentro do escopo não param para novo consenso. O fluxo Beta continua manual, sem APIs, gasto ou autonomia. Regra completa em `docs/GOVERNANCA-CONSENSO-GPT-MUSE.md`.
