@@ -24,6 +24,33 @@ Muse e GPT trabalham juntos, mas com funções diferentes. O objetivo não é ju
 
 Dados operacionais, código e informações de cada projeto continuam nos repositórios e bancos próprios daquele projeto.
 
+## Estrutura
+
+```text
+cerebro-hibrido/
+├── core/
+│   ├── governance/
+│   ├── orchestrator/
+│   └── configuration/
+├── intelligence/
+│   ├── gpt/
+│   ├── muse/
+│   └── agents/
+├── infrastructure/
+│   ├── database/
+│   ├── memory/
+│   └── audit/
+├── tests/
+├── docs/
+└── README.md
+```
+
+- `core/` — governança, orquestração e configuração.
+- `intelligence/` — papéis e protocolos de GPT, Muse e agentes especializados.
+- `infrastructure/` — banco da camada comum, memória e auditoria.
+- `tests/` — testes de governança, orquestração e contratos.
+- `docs/` — arquitetura, decisões e guias de operação.
+
 ## Fluxo de uma mudança
 
 1. Registrar a proposta: objetivo, benefício esperado, custo, risco e como medir.
@@ -47,4 +74,4 @@ Dados operacionais, código e informações de cada projeto continuam nos reposi
 
 ## Estado atual
 
-Versão 1 do desenho. O próximo passo é definir um piloto pequeno, com escopo, métricas e critério de parada, antes de expandir a estrutura.
+Versão 1 do desenho, com a estrutura inicial de pastas registrada. O próximo passo é definir um piloto pequeno, com escopo, métricas e critério de parada, antes de expandir a estrutura.
