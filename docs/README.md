@@ -15,10 +15,10 @@ Arquitetura, decisões, guias de operação e desenho do piloto do Cérebro Híb
 
 ## Decisões e guias
 
-- [ADR-001 — Arquitetura inicial do Cérebro Híbrido](ADR-001-arquitetura-inicial.md) — proposta revisada e corrigida, aguardando auditoria final e aprovação de Washington.
+- [ADR-001 — Arquitetura inicial do Cérebro Híbrido](ADR-001-arquitetura-inicial.md) — proposta revisada, com arquitetura e papéis atualizados, aguardando auditoria final e aprovação de Washington.
 - [Operação do MVP](OPERACAO-MVP.md) — fluxo local, finanças, auditoria e limitações.
 - [Pacote corrigido localmente](PACOTE-PARA-MUSE.md) — correções aplicadas e limites de integração.
 
 ## Estado
 
-MVP local corrigido, testado e publicado com autorização de Washington. Aprovação final do ADR continua pendente.
+MVP local corrigido, testado e publicado com autorização de Washington; arquitetura completa e papéis atualizados conforme a visão final dele. Aprovação final do ADR continua pendente.

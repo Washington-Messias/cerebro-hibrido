@@ -12,8 +12,8 @@ Registro e especificação dos agentes: função, projeto, permissões, entradas
 
 - Código-fonte dos agentes, que fica no repositório do próprio projeto.
 - Acesso automático aos dados de outro projeto.
-- Agente econômico, provedor ou modelo específico como se já estivesse aprovado.
+- Código do agente de desenvolvimento neste repositório público; ele segue a regra dos bots, em repositório próprio e privado.
 
 ## Estado
 
-Área reservada. Nenhum agente econômico de programação está aprovado ou implementado nesta versão.
+O agente de desenvolvimento de código faz parte da arquitetura definida por Washington: gera código, implementa funções, testes iniciais, documentação e correções simples usando Groq e Gemini gratuitos como modelos intercambiáveis, conforme modelos e cotas disponíveis. GPT via API paga somente nos casos complexos e sempre sob revisão. Ele seguirá a regra dos bots, com repositório próprio e privado e sem código guardado localmente; sua implementação ainda depende de etapa própria.

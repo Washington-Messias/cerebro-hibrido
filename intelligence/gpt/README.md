@@ -1,10 +1,10 @@
-# GPT — auditoria e segunda opinião
+# GPT — Diretor de Inteligência
 
-Protocolos para o GPT criticar desenhos, procurar furos e riscos, comparar alternativas e revisar mudanças relevantes.
+Protocolos do GPT como estrategista e planejador principal do Cérebro Híbrido: estratégia, arquitetura, planejamento, inteligência crítica, revisão de código, correções críticas, segurança e validação técnica.
 
 ## O que entra aqui
 
-- Modelos de pedido de auditoria e de relatório de resposta.
+- Modelos de pedido de estratégia/plano, auditoria e relatório de resposta.
 - Critérios de risco, evidência e recomendação.
 - Registro resumido de auditorias e do que foi aceito ou recusado, com o motivo.
 
@@ -16,4 +16,4 @@ Protocolos para o GPT criticar desenhos, procurar furos e riscos, comparar alter
 
 ## Estado
 
-Papel preservado: consultoria e auditoria independente, sem autoridade estratégica ou financeira própria.
+Papel definido por Washington: Diretor de Inteligência. O GPT desenha estratégia e plano e revisa o resultado, mas não aprova o próprio plano, não decide gasto e não executa fora do fluxo autorizado pelo orquestrador e pelo fundador.

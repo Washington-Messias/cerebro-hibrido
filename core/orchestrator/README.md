@@ -1,6 +1,6 @@
 # Orquestrador
 
-Fluxo de coordenação do trabalho: receber uma proposta, distribuir tarefas, acompanhar estados, escalar bloqueios e registrar o resultado.
+Fluxo de coordenação do trabalho: receber o comando direto de Washington, distribuir tarefas, escolher modelos, controlar cotas e custos, acompanhar estados, escalar bloqueios, registrar consumo e histórico e devolver pareceres e rescaldo.
 
 ## O que entra aqui
 
@@ -17,4 +17,4 @@ Fluxo de coordenação do trabalho: receber uma proposta, distribuir tarefas, ac
 
 ## Estado
 
-CLI local cobre proposta, revisão, parecer, decisão, execução, finanças e auditoria.
+CLI local cobre proposta, revisão, parecer, decisão, execução, finanças e auditoria. A interface de comando direto e a conversa automática GPT ⇄ Muse são etapas futuras da arquitetura completa.

@@ -4,14 +4,17 @@ Governança e coordenação de agentes de IA com funções complementares.
 
 ## Ideia central
 
-Muse e GPT trabalham juntos, mas com funções diferentes. O objetivo não é juntar todos os projetos em um único banco ou repositório: é criar uma camada comum de coordenação, decisão, auditoria e aprendizado, mantendo cada projeto separado, com seus próprios dados, permissões e responsabilidades.
+Muse e GPT trabalham juntos, mas com funções diferentes. Quando estiver completo, o Cérebro Híbrido ficará sob comando direto de Washington, com autonomia para receber a ordem, promover a análise e a conversa entre GPT e Muse, apresentar o parecer de cada um, executar o que estiver autorizado e devolver o rescaldo. O objetivo não é juntar todos os projetos em um único banco ou repositório: é criar uma camada comum de coordenação, decisão, auditoria e aprendizado, mantendo cada projeto separado, com seus próprios dados, permissões e responsabilidades.
 
 ## Papéis
 
-- **Washington — dono:** decide direção, prioridades, gastos e regras.
-- **Muse (Bob) — coordenação e execução:** mantém continuidade e contexto, organiza o trabalho, pede, revisa, corrige, aprova e acompanha resultados.
-- **GPT — auditoria e segunda opinião:** critica desenhos, procura furos e riscos, compara alternativas e revisa mudanças relevantes. Não comanda agentes nem altera o sistema diretamente.
-- **Agentes especializados — criação e execução:** cada agente atua somente no seu projeto e dentro das permissões registradas.
+- **Washington — fundador e autoridade máxima:** comando direto, visão, estratégia final, aprovações, gastos, regras e governança.
+- **GPT — Diretor de Inteligência:** estratégia, arquitetura, planejamento, inteligência crítica, revisão de código, correções críticas, segurança e validação técnica.
+- **Muse (Bob) — Diretor de Operações:** também participa do planejamento, mas fica principalmente com buscas, tarefas e o operacional: integra propostas, coordena a execução autorizada, aplica alterações, executa testes, corrige e publica.
+- **Orquestrador Python:** recebe a ordem, distribui tarefas, escolhe modelos, controla cotas e custos, registra consumo, histórico, estados e resultados.
+- **Agente de desenvolvimento de código:** gera código, implementa funções, faz testes iniciais, documentação e correções simples, seguindo a regra dos bots. Usa Groq e Gemini gratuitos como modelos intercambiáveis; GPT via API paga somente nos casos complexos e sempre sob revisão.
+- **Ollama — executor local opcional:** classifica, resume e analisa dados em tarefas auxiliares, sem comandar, aprovar ou alterar regras.
+- **Agentes especializados:** cada agente atua somente no seu projeto e dentro das permissões registradas.
 
 ## O que fica na camada comum
 
@@ -51,6 +54,22 @@ cerebro-hibrido/
 - `tests/` — testes de governança, orquestração e contratos.
 - `docs/` — arquitetura, decisões e guias de operação.
 
+## Arquitetura completa
+
+```text
+Washington (comando direto)
+        ↓
+Orquestrador Python ── Memória central de governança
+        ↓
+GPT (estratégia e planejamento) ⇄ Muse (operação e execução)
+        ↓                              ↓
+Agente de desenvolvimento       Projetos isolados
+(Groq/Gemini gratuitos;          (memória própria)
+ GPT pago só no complexo)
+```
+
+A memória central guarda conhecimento de governança, decisões, regras, histórico, auditoria e aprendizado compartilhado. Projetos como Promoção, Livros, Programação, Marketing e Finanças continuam isolados, com memória individual, compartilhando apenas o necessário por pacote ou relatório autorizado. Governança e segurança atravessam todo o sistema: permissões por agente, autorizações ligadas à tarefa e à versão, segredos fora do repositório, backup testado, controle de custos e registro de todas as ações.
+
 ## MVP local
 
 A versão corrigida da v2 traz um MVP local em Python, sem dependência externa, sem rede, sem API e sem pagamento:
@@ -76,14 +95,15 @@ Ver `docs/OPERACAO-MVP.md` para o fluxo completo e `docs/ADR-001-arquitetura-ini
 
 ## Fluxo de uma mudança
 
-1. Registrar a proposta: objetivo, benefício esperado, custo, risco e como medir.
-2. Muse confere necessidade, regras, permissões e impacto nos projetos.
-3. GPT audita quando a mudança for relevante, nova ou difícil de reverter.
-4. Washington aprova o que for novo, tiver gasto ou for irreversível.
-5. O agente responsável cria ou altera somente dentro do seu escopo.
-6. Testar antes de considerar pronto.
-7. Registrar resultado, métricas, erros e aprendizado.
-8. Manter, corrigir ou desligar com base no resultado medido.
+1. Washington dá a ordem direta ao Cérebro Híbrido.
+2. O orquestrador registra a tarefa e distribui o trabalho.
+3. O GPT desenha a estratégia e o plano, com riscos, alternativas e ordem das etapas.
+4. O Muse confere viabilidade, regras, permissões, custo e impacto, e pode contestar o plano.
+5. Se houver divergência, GPT e Muse conversam dentro do sistema até corrigir, conceder ou registrar a divergência.
+6. Washington decide o que for novo, tiver gasto, regra nova, risco relevante ou for irreversível. O que já estiver autorizado segue sem parar.
+7. Muse e os agentes especializados executam somente dentro do escopo autorizado; código é gerado pelo agente de desenvolvimento e sempre revisado.
+8. Muse testa, corrige, publica quando autorizado e devolve a Washington o parecer de cada um, a recomendação consolidada, o resultado, o custo e as evidências.
+9. Resultado, métricas, erros e aprendizado ficam registrados para manter, corrigir ou desligar com base no que foi medido.
 
 ## Regras de segurança e governança
 
@@ -98,4 +118,4 @@ Ver `docs/OPERACAO-MVP.md` para o fluxo completo e `docs/ADR-001-arquitetura-ini
 
 ## Estado atual
 
-Desenho v1 com MVP local corrigido a partir dos pareceres do Muse e publicado com autorização de Washington. O ADR-001 segue como proposta até auditoria final e aprovação expressa dele. Nada neste repositório autoriza produção, contratação, integração externa ou gasto.
+MVP local corrigido e publicado com autorização de Washington; arquitetura e papéis atualizados conforme a visão final definida por ele. O ADR-001 segue como proposta até auditoria final e aprovação expressa dele. Nada neste repositório autoriza produção, contratação, integração externa ou gasto.

@@ -11,7 +11,7 @@
 
 ## Contexto
 
-Washington quer Muse e GPT trabalhando juntos, com funções diferentes, para coordenar criação de agentes, controles, páginas, anúncios e análises. Já existem projetos separados, cada um com seus dados e responsabilidades, e um repositório público inicial com a estrutura de pastas definida por Washington.
+Washington quer Muse e GPT trabalhando juntos, com funções diferentes, para coordenar criação de agentes, controles, páginas, anúncios e análises. Quando estiver completo, o Cérebro Híbrido ficará sob comando direto dele, com autonomia para receber a ordem, promover análise e conversa entre GPT e Muse, apresentar o parecer de cada um, executar o autorizado e devolver o rescaldo, sem Washington carregar pacotes entre os dois. Já existem projetos separados, cada um com seus dados e responsabilidades, e um repositório público inicial com a estrutura de pastas definida por Washington.
 
 Restrições:
 
@@ -27,18 +27,19 @@ Restrições:
 
 | Papel | Responsabilidade | Limite |
 | --- | --- | --- |
-| Washington | Decide direção, prioridades, gastos, regras e ações sensíveis | Autoridade final |
-| Orquestrador | Controla fluxo técnico, estados, permissões e registros | Não decide estratégia nem aprova gasto |
-| Muse (Bob) | Gestão, contexto, proposta, revisão, execução autorizada e relatório | Não é o único ponto de coordenação |
-| GPT | Auditoria independente, crítica, riscos, alternativas e segunda opinião | Não comanda agentes nem altera o sistema |
+| Washington | Comando direto, visão, estratégia final, aprovações, gastos, regras e governança | Autoridade máxima |
+| Orquestrador Python | Recebe a ordem, distribui tarefas, escolhe modelos, controla cotas/custos e registra consumo, histórico e estados | Não decide estratégia final nem aprova gasto |
+| GPT — Diretor de Inteligência | Estratégia, arquitetura, planejamento, inteligência crítica, revisão de código, correções críticas, segurança e validação técnica | Não aprova o próprio plano nem executa fora do fluxo autorizado |
+| Muse (Bob) — Diretor de Operações | Também planeja; principalmente buscas, tarefas e operacional: integra propostas, coordena execução autorizada, aplica alterações, testa, corrige e publica | Não é o único ponto de coordenação |
+| Agente de desenvolvimento de código | Gera código, implementa funções, testes iniciais, documentação e correções simples com Groq/Gemini gratuitos | Segue a regra dos bots; GPT pago só no complexo e sempre sob revisão |
 | Agentes especializados | Criam e executam dentro do próprio projeto | Sem acesso automático a outro projeto |
-| Ollama (futuro, opcional) | Executa tarefas locais delimitadas com modelo aberto | Não coordena, não aprova e não altera regras ou memória |
+| Ollama (opcional) | Executor local de tarefas auxiliares delimitadas | Não coordena, não aprova e não altera regras ou memória |
 
-Agente econômico de programação, modelos específicos e provedores específicos são hipóteses futuras, não aprovadas por este ADR.
+O agente de desenvolvimento faz parte da arquitetura definida por Washington e seguirá a regra dos bots: repositório próprio e privado, sem código guardado localmente. Groq e Gemini gratuitos são os modelos intercambiáveis padrão, conforme modelos e cotas disponíveis; GPT via API paga entra somente nos casos complexos, com autorização específica, teto e revisão. A implementação desse agente e qualquer contratação continuam dependendo de etapa e autorização próprias.
 
 ### 2. Orquestrador em Python, sem fingir automação completa
 
-O núcleo e o orquestrador são desenhados em Python. Na fase inicial, sem API paga, o orquestrador é registro, máquina de estados, modelos de proposta/auditoria, controle de permissões e trilha de auditoria. Ele não conversa sozinho com Muse nem com GPT; Washington e Muse carregam o pacote entre os dois. A independência inicial é de avaliação, não automação operacional completa.
+O núcleo e o orquestrador são desenhados em Python. Na fase inicial, sem API paga, o orquestrador é registro, máquina de estados, modelos de proposta/auditoria, controle de permissões e trilha de auditoria. Ele ainda não conversa sozinho com Muse nem com GPT; Washington e Muse carregam o pacote entre os dois. Na arquitetura completa, o orquestrador receberá o comando direto de Washington, encaminhará tarefas, escolherá modelos, controlará cotas e consumo, manterá o histórico e promoverá a conversa GPT ⇄ Muse com parecer de cada um e rescaldo ao fundador.
 
 O MVP local usa SQLite, sem dependência externa, rede, API ou pagamento. SQLite é etapa de prototipagem e não substitui a decisão futura sobre PostgreSQL próprio do Cérebro Híbrido, sem acesso automático ao banco do Muse ou de qualquer projeto.
 
@@ -120,7 +121,7 @@ Não serão criadas agora pastas para Ollama ou gerenciador de modelos. Elas só
 - **Ollama como coordenador ou inteligência principal:** rejeitado; modelo local não comanda governança.
 - **APIs pagas obrigatórias:** rejeitado; custo variável e dependência de créditos.
 - **Coordenação só no Muse:** rejeitado; ponto único de falha.
-- **GPT comandando agentes:** rejeitado; quem audita não comanda o que audita.
+- **GPT executando ou aprovando o próprio plano sem controle:** rejeitado; o GPT planeja e revisa, o orquestrador distribui, o Muse opera/testa e Washington mantém a autoridade final.
 
 ## Consequências e riscos
 
@@ -130,7 +131,7 @@ Riscos: Washington virar mensageiro na fase manual; auditoria em tudo virar buro
 
 ## Piloto e critérios de aceite
 
-O primeiro piloto é o próprio fluxo de revisão e aprovação deste ADR: Muse propõe, GPT audita, Washington decide, Muse registra e executa só o autorizado, com resultado medido.
+O primeiro piloto é o próprio fluxo de revisão e aprovação deste ADR: Washington comanda, GPT desenha estratégia e plano, Muse confere e opera, divergências são conversadas e registradas, Washington decide o que exigir decisão dele e o resultado é medido.
 
 Critérios mínimos:
 
