@@ -50,3 +50,9 @@ Schema inicial preparado em `infrastructure/database/postgres/001_schema.sql`. A
 - Schema `cerebro_hibrido` aplicado e verificado com 12 tabelas: `projects`, `proposals`, `proposal_versions`, `reviews`, `consensus_records`, `decisions`, `tasks`, `executions`, `errors_and_measures`, `learning_candidates`, `audit_events` e `access_log`.
 - Nenhum projeto existente foi alterado. Credencial/connection string não ficam neste repositório nem em chat.
 - Próximo passo operacional: ligar o orquestrador a este banco por credencial guardada fora do repositório, com acesso mediado e registro em `access_log`.
+
+**Estado exato:** banco criado e schema aplicado/verificado. O orquestrador
+continua em SQLite local e ainda não está integrado ao PostgreSQL central.
+Autorização do Neon: expressa de Washington em 25/12/2026, projeto gratuito
+separado, sem cartão/upgrade/despesa. Evidências e pendências em
+`docs/EVIDENCIAS-PARECER-GPT-2026-12-25.md`.

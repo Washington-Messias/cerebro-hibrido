@@ -12,7 +12,7 @@ Muse e GPT trabalham juntos, mas com funções diferentes. Quando estiver comple
 - **GPT — Diretor de Inteligência:** estratégia, arquitetura, planejamento, inteligência crítica, revisão de código, correções críticas, segurança e validação técnica.
 - **Muse (Bob) — Diretor de Operações:** também participa do planejamento; coordena, designa o bot desenvolvedor para executar código/testes, revisa, solicita correções e aprova operacionalmente. Integração e publicação no GitHub são responsabilidade operacional dele dentro do escopo autorizado. **Não executa diretamente código de desenvolvimento.**
 - **Orquestrador Python:** recebe a ordem, distribui tarefas, escolhe modelos, controla cotas e custos, registra consumo, histórico, estados e resultados.
-- **Agente de desenvolvimento de código:** gera código, implementa funções, faz testes iniciais, documentação e correções simples, seguindo a regra dos bots. Usa Groq e Gemini gratuitos como modelos intercambiáveis; GPT via API paga somente nos casos complexos e sempre sob revisão.
+- **Agente de desenvolvimento de código:** gera código, implementa funções, faz testes iniciais, documentação e correções simples, seguindo a regra dos bots. Desenho futuro: Groq/Gemini gratuitos como modelos intercambiáveis e GPT via API paga só no complexo sob revisão — nada disso está integrado nem aprovado para gasto.
 - **Ollama — executor local opcional:** classifica, resume e analisa dados em tarefas auxiliares, sem comandar, aprovar ou alterar regras.
 - **Agentes especializados:** cada agente atua somente no seu projeto e dentro das permissões registradas.
 

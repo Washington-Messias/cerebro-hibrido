@@ -33,3 +33,4 @@ MVP local corrigido, testado e publicado com autorização de Washington; arquit
 - [Política de provedores e custos](POLITICA-DE-PROVEDORES-E-CUSTOS.md) — free-first e autorização específica.
 - [Memória central e acesso](MEMORIA-CENTRAL-E-ACESSO.md) — proposta futura.
 - [Agendador e autenticação](AGENDADOR-E-AUTENTICACAO.md) — proposta futura.
+- [Evidências ao parecer do GPT](EVIDENCIAS-PARECER-GPT-2026-12-25.md) — autorização do Neon, testes, backend ativo e pendências.
