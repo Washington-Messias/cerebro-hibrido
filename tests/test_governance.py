@@ -319,6 +319,21 @@ class GovernanceTests(unittest.TestCase):
         submit_for_decision(p, path=self.db)
         self.assertEqual(len(list_consensus(p, self.db)), 3)
 
+    def test_new_review_invalidates_previous_consensus(self):
+        for agent in ("gpt", "muse"):
+            p = self.proposal()
+            add_review(p, "gpt", "recommend", "ok", self.db)
+            add_review(p, "muse", "recommend", "ok", self.db)
+            self.consensus(p)
+            add_review(p, agent, "recommend", "novo parecer", self.db)
+            with self.assertRaises(GovernanceError):
+                submit_for_decision(p, path=self.db)
+            record_consensus(p, "gpt", "consensus", "renovado", self.db)
+            with self.assertRaises(GovernanceError):
+                submit_for_decision(p, path=self.db)
+            record_consensus(p, "muse", "consensus", "renovado", self.db)
+            submit_for_decision(p, path=self.db)
+            self.assertEqual(len(list_consensus(p, self.db)), 4)
 
 if __name__ == "__main__":
     unittest.main()

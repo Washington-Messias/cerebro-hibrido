@@ -21,7 +21,7 @@ Define a direção técnica dentro dos objetivos e limites aprovados, avalia via
 
 ### Muse (Bob) — Diretor de Operações
 
-Também participa do planejamento. Examina a proposta de forma independente, avalia executabilidade nas condições reais, identifica limitações, dependências, riscos e pré-requisitos, apresenta parecer fundamentado e pode propor ajustes ou alternativas. Contesta a resposta do GPT quando houver evidência. Após consenso e autorizações, executa somente o escopo aprovado, testa, corrige dentro do escopo e apresenta evidências.
+Também participa do planejamento. Examina a proposta de forma independente, avalia executabilidade nas condições reais, identifica limitações, dependências, riscos e pré-requisitos, apresenta parecer fundamentado e pode propor ajustes ou alternativas. Contesta a resposta do GPT quando houver evidência. Após consenso e autorizações, designa o bot desenvolvedor para executar somente o escopo aprovado, revisa testes e evidências, solicita correções e aprova operacionalmente. Não executa diretamente código de desenvolvimento.
 
 ### Washington — fundador e autoridade final
 
@@ -63,7 +63,7 @@ Não existe consenso registrável com rejeição ou pedido de alteração vigent
 
 ### Etapa 5A — com consenso
 
-Pareceres e conclusão conjunta vão a Washington para as aprovações necessárias. Só depois Muse executa o escopo autorizado, registra testes, evidências, desvios e resultado, e os dois agentes avaliam o desfecho. Mudança material durante a execução exige nova avaliação e, quando aplicável, nova autorização.
+Pareceres e conclusão conjunta vão a Washington para as aprovações necessárias. Só depois Muse designa o bot desenvolvedor para executar o escopo autorizado; testes, evidências, desvios e resultado são registrados, Muse revisa/aprova e os dois agentes avaliam o desfecho. Mudança material durante a execução exige nova avaliação e, quando aplicável, nova autorização.
 
 ### Etapa 5B — sem consenso
 

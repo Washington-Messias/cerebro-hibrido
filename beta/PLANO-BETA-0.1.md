@@ -17,7 +17,7 @@ orquestrador:
    impacto, registra parecer próprio e pode discordar.
 4. Divergências ficam registradas; nenhum parecer apaga o anterior.
 5. Washington recebe os dois pareceres e decide sobre a versão/hash avaliados.
-6. Só após decisão expressa, Muse executa o escopo autorizado, testa e devolve
+6. Só após decisão expressa, Muse designa o executor autorizado, revisa testes/evidências e devolve
    evidências e rescaldo.
 
 Nesta fase Washington ainda é a ponte entre GPT e Muse. O beta mede o processo;
@@ -32,7 +32,7 @@ não finge conversa automática entre os dois.
   validação técnica.
 - **Muse (Bob) — Diretor de Operações:** participa do planejamento e fica com
   buscas, tarefas e o operacional: integra propostas, coordena a execução
-  autorizada, aplica alterações, testa, corrige e publica.
+  autorizada, designa o bot desenvolvedor, revisa, solicita correções, aprova e publica dentro do escopo.
 - **Orquestrador Python:** programa determinístico, sem IA própria decidindo.
   Registra propostas, versões, pareceres, decisão, estados, custos e auditoria;
   distribui e bloqueia conforme as regras registradas.
@@ -103,7 +103,7 @@ executados; custo adicional efetivo.
 4. Os dois respondem aos pontos um do outro, registram concordâncias e divergências e buscam consenso.
 5. Cada agente registra explicitamente `consensus` ou `no_consensus` na versão vigente.
 6. Sem consenso, não há envio normal nem execução: o impasse vai a Washington.
-7. Com consenso, a proposta segue para as aprovações de Washington; só então Muse executa o escopo autorizado, testa e entrega evidências.
+7. Com consenso, a proposta segue para as aprovações de Washington; só então Muse designa o executor autorizado, revisa testes e entrega evidências.
 8. GPT e Muse avaliam o resultado e registram falhas, desvios e aprendizados.
 
 Rotina já autorizada e correção de erro dentro do escopo não param para novo consenso. O fluxo Beta continua manual, sem APIs, gasto ou autonomia. Regra completa em `docs/GOVERNANCA-CONSENSO-GPT-MUSE.md`.

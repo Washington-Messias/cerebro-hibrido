@@ -30,7 +30,7 @@ Restrições:
 | Washington | Comando direto, visão, estratégia final, aprovações, gastos, regras e governança | Autoridade máxima |
 | Orquestrador Python | Recebe a ordem, distribui tarefas, escolhe modelos, controla cotas/custos e registra consumo, histórico e estados | Não decide estratégia final nem aprova gasto |
 | GPT — Diretor de Inteligência | Estratégia, arquitetura, planejamento, inteligência crítica, revisão de código, correções críticas, segurança e validação técnica | Não aprova o próprio plano nem executa fora do fluxo autorizado |
-| Muse (Bob) — Diretor de Operações | Também planeja; principalmente buscas, tarefas e operacional: integra propostas, coordena execução autorizada, aplica alterações, testa, corrige e publica | Não é o único ponto de coordenação |
+| Muse (Bob) — Diretor de Operações | Também planeja; coordena, designa o bot desenvolvedor para executar código/testes, revisa, solicita correções e aprova operacionalmente; integra/publica no GitHub dentro do escopo autorizado | Não executa diretamente código de desenvolvimento nem é o único ponto de coordenação |
 | Agente de desenvolvimento de código | Gera código, implementa funções, testes iniciais, documentação e correções simples com Groq/Gemini gratuitos | Segue a regra dos bots; GPT pago só no complexo e sempre sob revisão |
 | Agentes especializados | Criam e executam dentro do próprio projeto | Sem acesso automático a outro projeto |
 | Ollama (opcional) | Executor local de tarefas auxiliares delimitadas | Não coordena, não aprova e não altera regras ou memória |
@@ -128,7 +128,7 @@ Não serão criadas agora pastas para Ollama ou gerenciador de modelos. Elas só
 - **Ollama como coordenador ou inteligência principal:** rejeitado; modelo local não comanda governança.
 - **APIs pagas obrigatórias:** rejeitado; custo variável e dependência de créditos.
 - **Coordenação só no Muse:** rejeitado; ponto único de falha.
-- **GPT executando ou aprovando o próprio plano sem controle:** rejeitado; o GPT planeja e revisa, o orquestrador distribui, o Muse opera/testa e Washington mantém a autoridade final.
+- **GPT executando ou aprovando o próprio plano sem controle:** rejeitado; o GPT planeja e revisa, o orquestrador distribui, o bot desenvolvedor executa código/testes, o Muse designa/revisa/aprova e Washington mantém a autoridade final.
 
 ## Consequências e riscos
 

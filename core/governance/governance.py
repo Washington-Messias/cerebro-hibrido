@@ -312,9 +312,28 @@ def submit_for_decision(pid, actor="muse", path=None, *, founder_impasse=False,
             if row["proposal_version"] == p["version"]
             and row["proposal_hash"] == p["content_hash"]
         }
+        # IDs de tabelas diferentes não são comparáveis; a sequência global
+        # é o id do evento de auditoria gravado na mesma transação.
+        latest_review_event = conn.execute(
+            """SELECT COALESCE(MAX(id),0) FROM audit_events
+               WHERE event_type='proposal.reviewed'
+                 AND entity_type='proposal' AND entity_id=?""",
+            (str(pid),),
+        ).fetchone()[0]
+        consensus_events = {}
+        for row in conn.execute(
+            """SELECT id,payload_json FROM audit_events
+               WHERE event_type='proposal.consensus_recorded'
+                 AND entity_type='proposal' AND entity_id=? ORDER BY id""",
+            (str(pid),),
+        ):
+            consensus_events[json.loads(row["payload_json"])["record_id"]] = row["id"]
         has_consensus = (
             set(current_consensus) == {"muse", "gpt"}
             and all(r["position"] == "consensus" for r in current_consensus.values())
+            # Novo parecer de qualquer agente invalida logicamente consensos
+            # anteriores: os dois precisam registrar consenso depois dele.
+            and all(consensus_events.get(r["id"], 0) > latest_review_event for r in current_consensus.values())
             and not any(r["verdict"] in {"reject", "needs_changes"} for r in latest.values())
         )
         if founder_impasse:

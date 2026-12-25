@@ -24,3 +24,12 @@ Arquitetura, decisões, guias de operação e desenho do piloto do Cérebro Híb
 ## Estado
 
 MVP local corrigido, testado e publicado com autorização de Washington; arquitetura completa e papéis atualizados conforme a visão final dele; Beta 0.1 integrado como complemento manual, sem APIs. Aprovação final do ADR continua pendente.
+- [Governança canônica](GOVERNANCA-CANONICA.md) — fonte canônica de papéis, consenso, aprovações e custos.
+- [Matriz de responsabilidades](MATRIZ-DE-RESPONSABILIDADES.md) — limites por componente.
+- [Plano do piloto ADR-001](PLANO-PILOTO-ADR-001.md) — roteiro manual a R$ 0, ainda não executado.
+- [Pendência de consenso desatualizado](PENDENCIA-CONSENSO-DESATUALIZADO.md) — defeito reproduzido, corrigido e com regressão.
+- [Especificação do bot desenvolvedor](ESPECIFICACAO-BOT-DESENVOLVEDOR.md) — proposta futura, não implementada.
+- [Interface e ciclo de tarefas](INTERFACE-E-CICLO-DE-TAREFAS.md) — proposta futura.
+- [Política de provedores e custos](POLITICA-DE-PROVEDORES-E-CUSTOS.md) — free-first e autorização específica.
+- [Memória central e acesso](MEMORIA-CENTRAL-E-ACESSO.md) — proposta futura.
+- [Agendador e autenticação](AGENDADOR-E-AUTENTICACAO.md) — proposta futura.

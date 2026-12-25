@@ -10,7 +10,7 @@ Muse e GPT trabalham juntos, mas com funções diferentes. Quando estiver comple
 
 - **Washington — fundador e autoridade máxima:** comando direto, visão, estratégia final, aprovações, gastos, regras e governança.
 - **GPT — Diretor de Inteligência:** estratégia, arquitetura, planejamento, inteligência crítica, revisão de código, correções críticas, segurança e validação técnica.
-- **Muse (Bob) — Diretor de Operações:** também participa do planejamento, mas fica principalmente com buscas, tarefas e o operacional: integra propostas, coordena a execução autorizada, aplica alterações, executa testes, corrige e publica.
+- **Muse (Bob) — Diretor de Operações:** também participa do planejamento; coordena, designa o bot desenvolvedor para executar código/testes, revisa, solicita correções e aprova operacionalmente. Integração e publicação no GitHub são responsabilidade operacional dele dentro do escopo autorizado. **Não executa diretamente código de desenvolvimento.**
 - **Orquestrador Python:** recebe a ordem, distribui tarefas, escolhe modelos, controla cotas e custos, registra consumo, histórico, estados e resultados.
 - **Agente de desenvolvimento de código:** gera código, implementa funções, faz testes iniciais, documentação e correções simples, seguindo a regra dos bots. Usa Groq e Gemini gratuitos como modelos intercambiáveis; GPT via API paga somente nos casos complexos e sempre sob revisão.
 - **Ollama — executor local opcional:** classifica, resume e analisa dados em tarefas auxiliares, sem comandar, aprovar ou alterar regras.
@@ -102,8 +102,8 @@ Ver `docs/OPERACAO-MVP.md` para o fluxo completo e `docs/ADR-001-arquitetura-ini
 4. O Muse confere viabilidade, regras, permissões, custo e impacto, e pode contestar o plano.
 5. Se houver divergência, GPT e Muse conversam dentro do sistema até corrigir, conceder ou registrar a divergência.
 6. Washington decide o que for novo, tiver gasto, regra nova, risco relevante ou for irreversível. O que já estiver autorizado segue sem parar.
-7. Muse e os agentes especializados executam somente dentro do escopo autorizado; código é gerado pelo agente de desenvolvimento e sempre revisado.
-8. Muse testa, corrige, publica quando autorizado e devolve a Washington o parecer de cada um, a recomendação consolidada, o resultado, o custo e as evidências.
+7. O bot desenvolvedor executa código e testes somente dentro do escopo autorizado; Muse designa, revisa, solicita correções e aprova operacionalmente.
+8. Muse confere testes e evidências, publica quando autorizado e devolve a Washington o parecer de cada um, a recomendação consolidada, o resultado, o custo e o rescaldo.
 9. Resultado, métricas, erros e aprendizado ficam registrados para manter, corrigir ou desligar com base no que foi medido.
 
 ## Regras de segurança e governança
@@ -119,7 +119,7 @@ Ver `docs/OPERACAO-MVP.md` para o fluxo completo e `docs/ADR-001-arquitetura-ini
 
 ## Estado atual
 
-MVP local corrigido e publicado com autorização de Washington; arquitetura e papéis atualizados conforme a visão final definida por ele; Beta 0.1 de governança integrado como complemento, ainda manual e sem APIs; governança de consenso integrada e implementada no orquestrador. O ADR-001 segue como proposta até auditoria final e aprovação expressa dele. Nada neste repositório autoriza produção, contratação, integração externa ou gasto.
+MVP local corrigido e publicado com autorização de Washington; arquitetura e papéis atualizados conforme a visão final definida por ele; Beta 0.1 de governança integrado como complemento, ainda manual e sem APIs; governança de consenso e governança canônica integradas; defeito de consenso desatualizado corrigido com regressão. Piloto do ADR-001 ainda não executado. O ADR-001 segue como proposta até auditoria final e aprovação expressa dele. Nada neste repositório autoriza produção, contratação, integração externa ou gasto.
 
 ## Beta 0.1 — governança e colaboração
 
@@ -138,7 +138,9 @@ Ver `beta/PLANO-BETA-0.1.md`, `beta/ROTEIRO-ADR-001.md`,
 ## Processo de definição técnica e consenso
 
 - **GPT — direção técnica:** define a direção dentro dos objetivos aprovados, avalia viabilidade, planeja, elabora estratégia e propõe a solução.
-- **Muse — validação independente e operação:** também planeja; verifica executabilidade, limitações, dependências, riscos e condições, registra parecer próprio e, após consenso e autorizações, executa, testa e apresenta evidências.
+- **Muse — validação independente e operação:** também planeja; verifica executabilidade, limitações, dependências, riscos e condições, registra parecer próprio e, após consenso e autorizações, designa o bot desenvolvedor, revisa a entrega e apresenta evidências.
 - **Washington — autoridade final:** decide impasses e aprova estratégia, escopo e ações sensíveis.
 
 Mudança material exige pareceres independentes, debate e consenso explícito de GPT e Muse antes da execução. Sem consenso, o impasse vai a Washington. Consenso não substitui aprovação dele. Rotina já autorizada e correção de erro dentro do escopo não param para novo consenso, mas ficam registradas. Procedimento completo em `docs/GOVERNANCA-CONSENSO-GPT-MUSE.md`.
+
+Documentos canônicos e próximas etapas: `docs/GOVERNANCA-CANONICA.md`, `docs/MATRIZ-DE-RESPONSABILIDADES.md`, `docs/PLANO-PILOTO-ADR-001.md` e especificações futuras em `docs/`. Bot desenvolvedor, interface, memória central, agendador e autenticação continuam propostas não implementadas nem autorizadas para ativação.
