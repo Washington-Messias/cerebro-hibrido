@@ -39,3 +39,14 @@ Washington autorizou criar o PostgreSQL central do Cérebro Híbrido. A escolha 
 - dados operacionais continuam nos bancos separados de cada projeto. O central guarda governança e ponteiros, não mistura os projetos.
 
 Schema inicial preparado em `infrastructure/database/postgres/001_schema.sql`. A criação do banco hospedado e a aplicação do schema dependem de provedor/conta definidos e da credencial guardada fora do repositório.
+
+## Banco central criado (25/12/2026)
+
+- Provedor: Neon, plano gratuito confirmado, sem cartão e sem upgrade.
+- Projeto separado: `cerebro-hibrido`.
+- Região: São Paulo, Brasil.
+- PostgreSQL: versão 19.
+- Banco: `cerebro_hibrido`.
+- Schema `cerebro_hibrido` aplicado e verificado com 12 tabelas: `projects`, `proposals`, `proposal_versions`, `reviews`, `consensus_records`, `decisions`, `tasks`, `executions`, `errors_and_measures`, `learning_candidates`, `audit_events` e `access_log`.
+- Nenhum projeto existente foi alterado. Credencial/connection string não ficam neste repositório nem em chat.
+- Próximo passo operacional: ligar o orquestrador a este banco por credencial guardada fora do repositório, com acesso mediado e registro em `access_log`.
