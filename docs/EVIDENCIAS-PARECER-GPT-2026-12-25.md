@@ -46,3 +46,12 @@ orquestrador no PostgreSQL continuam pendentes antes de dados reais.
 Integração do orquestrador ao PostgreSQL com credencial segura; autenticação e
 isolamento testados; backup/restauração comprovada; piloto manual ADR-001 com
 pareceres reais e decisão de Washington; proposta separada do bot desenvolvedor.
+
+## Correção de divergência do schema (25/12/2026)
+A primeira aplicação no Neon gerou tabelas com os nomes esperados, mas colunas
+diferentes do `001_schema.sql` publicado; a migração 002 falhou com rollback.
+Conferência somente leitura mostrou schema vazio, exceto 1 linha em `projects`.
+O schema foi recriado a partir dos arquivos publicados 001 + 002, o projeto
+`cerebro-hibrido` foi reinserido e a verificação confirmou 16 tabelas,
+`proposals.content_hash`, `audit_events.previous_hash/event_hash` e as
+4 tabelas financeiras. Erro e medida registrados aqui e na memória do projeto.
