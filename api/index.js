@@ -1,0 +1,34 @@
+import { put, get } from '@vercel/blob';
+const KEY='debate/state.json';
+async function load(){try{const r=await get(KEY,{access:'private'});if(!r)return{orders:[],seq:0};return await new Response(r.stream).json();}catch{return{orders:[],seq:0};}}
+async function save(s){await put(KEY,JSON.stringify(s),{access:'private',addRandomSuffix:false,allowOverwrite:true,contentType:'application/json'});}
+function analysis(o){const g=o.stances?.gpt,b=o.stances?.bob||o.stances?.muse;
+ if(g==='consenso'&&b==='consenso')return{consensus:true,impasse:false,status:'executavel_aguardando_bob'};
+ if(g&&b)return{consensus:false,impasse:true,status:'impasse_aguardando_washington'};
+ return{consensus:false,impasse:false,status:'em_debate'};}
+function alerts(o){const now=Date.now();const out=[];
+ for(const side of ['gpt','bob']){const responded=o.debate.some(d=>d.author===side||(side==='bob'&&d.author==='muse'))||o.stances?.[side]||(side==='bob'&&o.stances?.muse);
+  const mins=Math.floor((now-new Date(o.createdAt))/60000);
+  if(!responded&&mins>=30&&o.status==='em_debate')out.push({orderId:o.id,side,waitingMinutes:mins,type:'possivel_erro_comunicacao',message:`${side} sem responder há ${mins} minutos`});}
+ return out;}
+export default async function handler(req,res){
+ const key=req.headers['x-api-key']||(req.headers.authorization||'').replace('Bearer ','');
+ if(!process.env.CEREBRO_API_KEY||key!==process.env.CEREBRO_API_KEY)return res.status(401).json({error:'unauthorized'});
+ const url=new URL(req.url,'https://x');const path=url.pathname.replace(/^\/api/,'')||'/';
+ const body=typeof req.body==='string'?JSON.parse(req.body||'{}'):(req.body||{});
+ if(path==='/health')return res.json({ok:true,service:'API de comunicação entre GPT/Muse'});
+ const s=await load();
+ if(req.method==='GET'&&path==='/alerts')return res.json({alerts:s.orders.flatMap(alerts)});
+ if(req.method==='GET'&&path==='/orders')return res.json({orders:s.orders.map(o=>({...o,...analysis(o),alerts:alerts(o)}))});
+ if(req.method==='POST'&&path==='/orders'){const o={id:'CH-'+String(++s.seq).padStart(4,'0'),title:body.title||'',order:body.order||body.text||'',project:body.project||'',status:'em_debate',debate:[],stances:{},createdAt:new Date().toISOString()};s.orders.push(o);await save(s);return res.status(201).json(o);}
+ const m=path.match(/^\/orders\/([^/]+)(\/(debate|stance|decision))?$/);
+ if(m){const o=s.orders.find(x=>x.id===m[1]);if(!o)return res.status(404).json({error:'not_found'});
+  if(req.method==='GET'&&!m[2])return res.json({...o,...analysis(o)});
+  if(req.method==='POST'&&m[3]==='debate'){if(!['gpt','bob','muse','washington'].includes(body.author))return res.status(400).json({error:'author invalido'});
+   o.debate.push({author:body.author,kind:body.kind||'parecer',text:body.text||'',at:new Date().toISOString()});await save(s);return res.json({...o,...analysis(o)});}
+  if(req.method==='POST'&&m[3]==='stance'){if(!['gpt','bob','muse'].includes(body.author)||!['consenso','sem_consenso','condicoes'].includes(body.position))return res.status(400).json({error:'stance invalida'});
+   o.stances[body.author]=body.position;const a=analysis(o);o.status=a.status;await save(s);return res.json({...o,...a});}
+  if(req.method==='POST'&&m[3]==='decision'){o.decision={by:'washington',decision:body.decision||'',text:body.text||'',at:new Date().toISOString()};
+   o.status=body.decision==='liberar'?'executavel_aguardando_bob':body.decision==='cancelar'?'cancelada':'em_debate';await save(s);return res.json(o);}}
+ return res.status(404).json({error:'route_not_found',routes:['GET /api/health','GET /api/orders','POST /api/orders','GET /api/orders/:id','POST /api/orders/:id/debate','POST /api/orders/:id/stance','POST /api/orders/:id/decision']});
+}

@@ -1,0 +1,12 @@
+# API de comunicação entre GPT/Muse
+
+Base oficial do debate. A interface é só entrada e saída consumindo esta API.
+Código versionado neste repositório (`api/index.js`), deploy Vercel do projeto
+`cerebro-hibrido-api`, armazenamento Blob privado separado deste projeto.
+Autenticação por header `x-api-key` (chave fora do Git, revogável via env
+`CEREBRO_API_KEY`). Endpoints: `GET /api/health`, `GET /api/orders`,
+`POST /api/orders`, `GET /api/orders/:id`, `POST /api/orders/:id/debate`,
+`POST /api/orders/:id/stance`, `POST /api/orders/:id/decision`,
+`GET /api/alerts` (lado sem responder há 30+ minutos = possível erro de
+comunicação). Consenso GPT+Bob promove a executável aguardando designação;
+sem consenso, impasse para Washington determinar.
