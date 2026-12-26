@@ -4,7 +4,7 @@ function identity(req,env){const k=req.headers.get("x-api-key")||(req.headers.ge
  if(k&&env.GPT_KEY&&k===env.GPT_KEY)return"gpt"; if(k&&env.BOB_KEY&&k===env.BOB_KEY)return"bob";
  if(k&&env.FOUNDER_KEY&&k===env.FOUNDER_KEY)return"washington"; return null;}
 const json=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{"content-type":"application/json"}});
-async function sync(env){const r=await fetch(API+"/api/orders",{headers:{"x-api-key":env.CEREBRO_API_KEY||""}});
+async function sync(env){const r=await fetch(API+"/api/orders",{headers:{"x-api-key":env.BOB_KEY||""}});
  if(!r.ok)throw new Error("API "+r.status);const data=await r.json();const orders=data.orders||data;
  for(const o of orders){await env.DB.prepare("INSERT INTO orders(id,title,order_text,project,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET status=excluded.status,updated_at=excluded.updated_at")
   .bind(o.id,o.title||"",o.order||o.order_text||"",o.project||"",o.status||"",o.createdAt||o.created_at||"",o.updatedAt||o.updated_at||"").run();}
@@ -23,7 +23,7 @@ export default{async fetch(req,env){const u=new URL(req.url);
   if(m[2]==="decision"&&who!=="washington")return json({error:"decisão só de Washington"},403);
   const idem=req.headers.get("idempotency-key");
   if(idem){const seen=await env.DB.prepare("SELECT response FROM idempotency_keys WHERE key=?").bind(idem).first();if(seen)return json(JSON.parse(seen.response));}
-  const upstream=await fetch(`${API}/api/orders/${m[1]}/${m[2]}`,{method:"POST",headers:{"content-type":"application/json","x-api-key":env.CEREBRO_API_KEY||""},body:JSON.stringify({...b,author:who})});
+  const upstream=await fetch(`${API}/api/orders/${m[1]}/${m[2]}`,{method:"POST",headers:{"content-type":"application/json","x-api-key":who==="washington"?(env.BOB_KEY||""):(req.headers.get("x-api-key")||(req.headers.get("authorization")||"").replace(/^Bearer /,""))},body:JSON.stringify({...b,author:who})});
   const out=await upstream.json().catch(()=>({})); 
   if(idem)await env.DB.prepare("INSERT OR IGNORE INTO idempotency_keys VALUES(?,?,datetime('now'))").bind(idem,JSON.stringify(out)).run();
   await env.DB.prepare("INSERT INTO audit_log(event,actor,detail,created_at) VALUES(?,?,?,datetime('now'))").bind(m[2],who,m[1]).run();
