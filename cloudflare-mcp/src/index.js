@@ -1,6 +1,6 @@
 import { OAuthProvider } from "@cloudflare/workers-oauth-provider";
 const READ="cerebro:read", WRITE="cerebro:write";
-async function ponte(env,path,init={}){const r=await fetch(new URL(path,env.PONTE_BASE_URL),{...init,headers:{"content-type":"application/json","x-api-key":env.MCP_KEY,...(init.headers||{})}});
+async function ponte(env,path,init={}){const r=await env.PONTE.fetch(new URL(path,env.PONTE_BASE_URL),{...init,headers:{"content-type":"application/json","x-api-key":env.MCP_KEY,...(init.headers||{})}});
  const raw=await r.text();let d=raw;try{d=raw?JSON.parse(raw):null;}catch{}
  if(!r.ok)throw new Error("Ponte respondeu HTTP "+r.status+": "+raw.slice(0,800));return d;}
 const TOOLS=[
