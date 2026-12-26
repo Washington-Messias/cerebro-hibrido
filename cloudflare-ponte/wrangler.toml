@@ -1,0 +1,9 @@
+name="cerebro-hibrido-ponte"
+main="src/index.js"
+compatibility_date="2026-12-26"
+[[d1_databases]]
+binding="DB"
+database_name="cerebro-hibrido-ponte-db"
+database_id="PREENCHER_APOS_INSPECAO"
+[triggers]
+crons=["*/30 * * * *"]

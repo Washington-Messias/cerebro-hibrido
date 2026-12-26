@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS schema_version(version INTEGER PRIMARY KEY,applied_at TEXT);
+CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY,title TEXT,order_text TEXT,project TEXT,status TEXT,created_at TEXT,updated_at TEXT);
+CREATE TABLE IF NOT EXISTS debates(id TEXT PRIMARY KEY,order_id TEXT,author TEXT,kind TEXT,message_text TEXT,created_at TEXT);
+CREATE TABLE IF NOT EXISTS stances(id TEXT PRIMARY KEY,order_id TEXT,author TEXT,position TEXT,created_at TEXT);
+CREATE TABLE IF NOT EXISTS decisions(id TEXT PRIMARY KEY,order_id TEXT,decision TEXT,actor TEXT,decision_text TEXT,created_at TEXT);
+CREATE TABLE IF NOT EXISTS alerts(id TEXT PRIMARY KEY,order_id TEXT,alert_type TEXT,message_text TEXT,status TEXT,created_at TEXT,resolved_at TEXT);
+CREATE TABLE IF NOT EXISTS idempotency_keys(key TEXT PRIMARY KEY,response TEXT,created_at TEXT);
+CREATE TABLE IF NOT EXISTS audit_log(id INTEGER PRIMARY KEY AUTOINCREMENT,event TEXT,actor TEXT,detail TEXT,created_at TEXT);
+CREATE TABLE IF NOT EXISTS api_sync_state(id INTEGER PRIMARY KEY CHECK(id=1),last_sync_at TEXT,last_status TEXT,detail TEXT);
+INSERT OR IGNORE INTO schema_version VALUES(1,datetime('now'));
