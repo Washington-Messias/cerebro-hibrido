@@ -19,6 +19,8 @@ export default async function handler(req,res){
  res.setHeader('Access-Control-Allow-Methods','GET,POST,OPTIONS');
  res.setHeader('Access-Control-Allow-Headers','content-type,x-api-key,authorization');
  if(req.method==='OPTIONS')return res.status(204).end();
+ const url0=new URL(req.url,'https://x');
+ if(url0.pathname==='/'||url0.pathname==='/api'||url0.pathname==='/api/')return res.status(200).json({ok:true,service:'API de comunicação entre GPT/Muse',status:'no ar',uso:'Envie a chave no header x-api-key',endpoints:['GET /api/health','GET /api/orders','POST /api/orders','GET /api/orders/:id','POST /api/orders/:id/debate','POST /api/orders/:id/stance','POST /api/orders/:id/decision','GET /api/alerts']});
  const key=req.headers['x-api-key']||(req.headers.authorization||'').replace('Bearer ','');
  if(!process.env.CEREBRO_API_KEY||key!==process.env.CEREBRO_API_KEY)return res.status(401).json({error:'unauthorized'});
  const url=new URL(req.url,'https://x');const path=url.pathname.replace(/^\/api/,'')||'/';
