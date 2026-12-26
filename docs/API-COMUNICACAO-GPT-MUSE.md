@@ -7,6 +7,8 @@ Autenticação por header `x-api-key` (chave fora do Git, revogável via env
 `CEREBRO_API_KEY`). Endpoints: `GET /api/health`, `GET /api/orders`,
 `POST /api/orders`, `GET /api/orders/:id`, `POST /api/orders/:id/debate`,
 `POST /api/orders/:id/stance`, `POST /api/orders/:id/decision`,
-`GET /api/alerts` (lado sem responder há 30+ minutos = possível erro de
+`GET /api/alerts` (lado sem responder há 35+ minutos = possível erro de
 comunicação). Consenso GPT+Bob promove a executável aguardando designação;
 sem consenso, impasse para Washington determinar.
+
+Limiar de erro de comunicação: 35 minutos sem resposta (decisão de Washington em 26/12/2026); cron de sincronização segue 30min.
