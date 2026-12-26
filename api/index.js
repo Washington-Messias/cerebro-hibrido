@@ -1,7 +1,10 @@
-import { put, get } from '@vercel/blob';
+import { put, get, list } from '@vercel/blob';
 const KEY='debate/state.json';
-async function load(){try{const r=await get(KEY,{access:'private'});if(!r)return{orders:[],seq:0};return await new Response(r.stream).json();}catch{return{orders:[],seq:0};}}
-async function save(s){await put(KEY,JSON.stringify(s),{access:'private',addRandomSuffix:false,allowOverwrite:true,contentType:'application/json'});}
+async function load(){const {blobs}=await list({prefix:'orders/'});const orders=[];
+ for(const b of blobs){try{const r=await get(b.pathname,{access:'private'});if(r)orders.push(await new Response(r.stream).json());}catch{}}
+ orders.sort((a,b)=>a.id.localeCompare(b.id));return{orders,seq:orders.length};}
+async function saveOrder(o){await put('orders/'+o.id+'.json',JSON.stringify(o),{access:'private',addRandomSuffix:false,allowOverwrite:true,contentType:'application/json'});}
+async function save(s){for(const o of s.orders)await saveOrder(o);}
 function analysis(o){const g=o.stances?.gpt,b=o.stances?.bob||o.stances?.muse;
  if(g==='consenso'&&b==='consenso')return{consensus:true,impasse:false,status:'executavel_aguardando_bob'};
  if(g&&b)return{consensus:false,impasse:true,status:'impasse_aguardando_washington'};
@@ -20,7 +23,7 @@ export default async function handler(req,res){
  const s=await load();
  if(req.method==='GET'&&path==='/alerts')return res.json({alerts:s.orders.flatMap(alerts)});
  if(req.method==='GET'&&path==='/orders')return res.json({orders:s.orders.map(o=>({...o,...analysis(o),alerts:alerts(o)}))});
- if(req.method==='POST'&&path==='/orders'){const o={id:'CH-'+String(++s.seq).padStart(4,'0'),title:body.title||'',order:body.order||body.text||'',project:body.project||'',status:'em_debate',debate:[],stances:{},createdAt:new Date().toISOString()};s.orders.push(o);await save(s);return res.status(201).json(o);}
+ if(req.method==='POST'&&path==='/orders'){const o={id:'CH-'+Date.now().toString(36).toUpperCase(),title:body.title||'',order:body.order||body.text||'',project:body.project||'',status:'em_debate',debate:[],stances:{},createdAt:new Date().toISOString()};s.orders.push(o);await save(s);return res.status(201).json(o);}
  const m=path.match(/^\/orders\/([^/]+)(\/(debate|stance|decision))?$/);
  if(m){const o=s.orders.find(x=>x.id===m[1]);if(!o)return res.status(404).json({error:'not_found'});
   if(req.method==='GET'&&!m[2])return res.json({...o,...analysis(o)});
