@@ -1,86 +1,42 @@
-# Roteiro operacional — piloto ADR-001
+# Roteiro operacional — piloto ADR-001 (revisão GPT v2)
 
-## Etapa 0 — Preflight
+## Etapa 0 — Preflight e isolamento
+Executar `python scripts/beta_preflight.py` e confirmar que o piloto usa SQLite local descartável, custo adicional R$ 0, sem APIs, Neon, dados reais ou automação. Registrar branch, commit, versão Python e resultado.
 
-Na raiz do repositório:
-
-```bash
-python scripts/beta_preflight.py
-```
-
-Executa a suíte de testes e smoke tests em banco temporário, sem tocar o banco
-de trabalho. Se falhar, não iniciar o piloto: corrigir antes e registrar.
-
-## Etapa 1 — Abrir a proposta
-
-Somente com ordem expressa de Washington para registrar o piloto no banco de
-trabalho, conferindo antes o caminho em `CEREBRO_DB` (ou o padrão
-`data/cerebro_hibrido.sqlite3`):
-
+## Etapa 1 — Abrir proposta
+Somente após ordem expressa de Washington para gravar no banco de trabalho:
 ```bash
 python scripts/iniciar_piloto_adr001.py --founder Washington --confirm-create
 ```
+Guardar ID, versão e hash. O comando cria apenas `draft`.
 
-Cria apenas uma proposta `draft`. Não cria parecer, não envia, não aprova e não
-inicia execução. Guarde o ID retornado.
+## Etapa 2 — Pareceres independentes
+GPT e Muse registram pareceres distintos sobre a MESMA versão/hash. Não atribuir ao GPT parecer escrito por Muse nem vice-versa. Registrar evidências, limitações, condições e riscos.
 
-## Etapa 2 — Pareceres separados
+## Etapa 3 — Debate obrigatório
+Antes de qualquer consenso:
+- GPT responde aos pontos do Muse e faz revisão crítica independente.
+- Muse responde aos pontos do GPT e valida executabilidade.
+- Registrar concordâncias, divergências, evidências adicionais e alterações propostas.
+- Se houver correção material, criar nova versão da proposta e refazer os pareceres afetados.
 
-GPT e Muse avaliam a mesma versão do ADR e do estado real do repositório.
-Cada parecer é registrado com o agente correto, ligado à versão/hash vigentes:
+## Etapa 4 — Consenso explícito ou impasse
+Cada agente registra `consensus` ou `no_consensus` para a mesma versão/hash. Os dois registros devem ser posteriores aos pareceres mais recentes. Parecer novo invalida logicamente consenso anterior.
+- Com dois consensos vigentes, seguir para submissão normal.
+- Sem consenso, suspender execução: Bob e GPT devolvem cada um com sua visão e Washington determina o que fazer. Não simular consenso.
 
-```bash
-python -m core.orchestrator review ID --agent gpt --verdict approve_with_conditions --notes "PARECER INTEGRAL OU REFERÊNCIA IMUTÁVEL"
-python -m core.orchestrator review ID --agent muse --verdict recommend --notes "PARECER INTEGRAL OU REFERÊNCIA IMUTÁVEL"
-```
-
-Use `reject` ou `needs_changes` quando for o caso. Parecer favorável não deve
-esconder discordância. Pedido de correção exige nova versão da proposta antes
-de novo parecer favorável do mesmo agente.
-
-## Etapa 3 — Submeter a Washington
-
-Somente com os dois pareceres vigentes e sem rejeição/pedido de alteração
-pendente:
-
+## Etapa 5 — Submissão e decisão do fundador
+Somente com consenso válido:
 ```bash
 python -m core.orchestrator submit ID
 ```
+A decisão de Washington deve definir escopo, exclusões, condições e critério de conclusão. Sem decisão expressa, não executar.
 
-## Etapa 4 — Decisão de Washington
+## Etapa 6 — Execução por blocos planejados
+Executar apenas o que Washington autorizou, em blocos com escopo, responsável, critério de aceite e evidência esperada. Terminado um bloco, ele entra em qualidade: revisão, testes e conferência; erro ou abaixo do ideal volta para correção e criação novamente, em ciclo, até o ponto ideal. Bloco reprovado não avança para o seguinte. Identificar executor real; não mencionar bot desenvolvedor enquanto não existir. Registrar comandos, ambiente, arquivos, testes, evidências e desvios. Custo continua R$ 0. Se surgir custo, API, credencial, migração ou mudança de escopo, parar e pedir autorização específica.
 
-```bash
-python -m core.orchestrator decide ID --decision approve --founder Washington --notes "Escopo exato aprovado e limites."
-```
+## Etapa 7 — Rescaldo
+Muse emite parecer operacional final; GPT faz revisão técnica independente; registrar resultado esperado versus observado, testes, falhas, incidentes, custo, lições e decisão de Washington.
 
-Ou `--decision reject`. Aprovação vale só para o escopo da proposta e das notas.
-
-## Etapa 5 — Execução autorizada e encerramento
-
-```bash
-python -m core.orchestrator start ID --actor muse
-python -m core.orchestrator complete ID --summary "Resultado, evidências, métricas e limitações."
-```
-
-Falha usa `--failed` com o motivo. Estado terminal não reabre; correção nova é
-nova proposta ou nova versão, conforme as regras.
-
-## Etapa 6 — Auditoria e registro
-
-```bash
-python -m core.orchestrator proposal show ID
-python -m core.orchestrator audit verify
-python -m core.orchestrator audit anchor
-```
-
-A âncora fica guardada fora do banco e fora da máquina. Preencher
-`beta/REGISTRO-PILOTO.md` com métricas, evidências e rescaldo.
-
-## Interromper e escalar a Washington se houver
-
-- divergência de governança não resolvida;
-- necessidade de despesa, API ou credencial;
-- falha de auditoria ou inconsistência de estado;
-- dúvida sobre identidade ou autorização;
-- pedido de acesso a dados de outro projeto;
-- banco antigo em formato incompatível com a migração segura.
+## Interrupção obrigatória
+Interromper se houver divergência não resolvida, falha de auditoria, dúvida de identidade, pedido fora de permissão, necessidade de despesa/API, ou banco incompatível.
