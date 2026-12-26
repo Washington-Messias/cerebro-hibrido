@@ -38,6 +38,8 @@ def main() -> int:
         return 2
 
     env = os.environ.copy()
+    env["CEREBRO_BACKEND"] = "sqlite"
+    env.pop("CEREBRO_TEST_DATABASE_URL", None)
     env["PYTHONDONTWRITEBYTECODE"] = "1"
 
     ok, output = run(

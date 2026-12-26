@@ -8,13 +8,14 @@ Rode somente com ordem expressa de Washington.
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from core.governance.governance import create_proposal
-from infrastructure.database.database import db_path, initialize
+from infrastructure.database.database import db_path, initialize, database_info
 
 
 def main() -> int:
@@ -26,6 +27,8 @@ def main() -> int:
     parser.add_argument("--confirm-create", action="store_true",
                         help="Confirma a gravação no banco configurado.")
     args = parser.parse_args()
+    if os.getenv("CEREBRO_BACKEND", "sqlite").lower() != "sqlite":
+        parser.error("O piloto ADR-001 deve usar somente o SQLite local.")
     if not args.confirm_create:
         parser.error("Para gravar o rascunho, informe também --confirm-create.")
 
@@ -61,7 +64,7 @@ def main() -> int:
         project_id="cerebro-hibrido",
     )
     print(f"Proposta draft criada: {proposal_id}")
-    print(f"Banco utilizado: {db_path()}")
+    print(f"Banco utilizado: {database_info()}")
     print("Nenhum parecer foi criado; nenhuma submissão, aprovação ou execução ocorreu.")
     return 0
 

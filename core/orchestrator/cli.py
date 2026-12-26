@@ -28,7 +28,7 @@ from core.governance.governance import (
     submit_for_decision,
 )
 from infrastructure.audit.audit import export_anchor, verify_chain
-from infrastructure.database.database import connect, initialize
+from infrastructure.database.database import connect, initialize, database_info
 
 
 def _proposal_fields(parser):
@@ -47,7 +47,7 @@ def parser():
     qs = q.add_subparsers(dest="sub", required=True)
     create = qs.add_parser("create")
     _proposal_fields(create)
-    create.add_argument("--created-by", default="founder")
+    create.add_argument("--created-by", default="Washington")
     revise = qs.add_parser("revise")
     revise.add_argument("id", type=int)
     _proposal_fields(revise)
@@ -155,7 +155,9 @@ def parser():
     aa = audit.add_subparsers(dest="audit_sub", required=True)
     verify = aa.add_parser("verify")
     verify.add_argument("--anchor")
-    aa.add_parser("anchor")
+    verify.add_argument("--project-id")
+    anchor = aa.add_parser("anchor")
+    anchor.add_argument("--project-id")
     aa.add_parser("list")
     return p
 
@@ -168,10 +170,11 @@ def main(argv=None):
     args = parser().parse_args(argv)
     try:
         if args.cmd == "init":
-            print(f"Banco inicializado: {initialize()}")
+            initialize()
+            print(json.dumps(database_info(), ensure_ascii=False))
         elif args.cmd == "status":
-            path = initialize()
-            with connect(path, create=False) as c:
+            initialize()
+            with connect(create=False) as c:
                 tables = [
                     "proposals", "reviews", "provider_authorizations",
                     "expense_authorizations", "expense_ledger",
@@ -182,7 +185,7 @@ def main(argv=None):
                     for t in tables
                 }
             print(json.dumps(
-                {"database": str(path), "counts": counts},
+                {"database": database_info(), "counts": counts},
                 ensure_ascii=False, indent=2,
             ))
         elif args.cmd == "proposal":
@@ -287,12 +290,12 @@ def main(argv=None):
                     _print_row(block)
         elif args.cmd == "audit":
             if args.audit_sub == "verify":
-                ok, msg = verify_chain(anchor_hash=args.anchor)
+                ok, msg = verify_chain(anchor_hash=args.anchor, project_id=args.project_id)
                 print(msg)
                 if not ok:
                     raise SystemExit(2)
             elif args.audit_sub == "anchor":
-                print(json.dumps(export_anchor(), indent=2))
+                print(json.dumps(export_anchor(project_id=args.project_id), indent=2))
             else:
                 with connect(create=False) as c:
                     for row in c.execute("SELECT * FROM audit_events ORDER BY id"):

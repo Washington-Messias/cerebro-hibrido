@@ -1,68 +1,65 @@
-# Registro do piloto ADR-001 — template
+# Registro de execução — piloto ADR-001
 
-> Preencher somente com fatos observados. Não preencher resultados antecipadamente.
+> Preencher somente durante execução real. Não antecipar resultados nem declarar consenso inexistente.
 
 ## Identificação
 - Data/hora:
-- Repositório/branch:
 - Commit:
-- Ambiente:
-- Banco/schema:
+- Hash/versão do ADR-001:
 - ID da proposta:
-- Versão/hash:
-- Executor real:
+- Executor operacional:
+- Ambiente:
+- Backend: SQLite local (Neon proibido para este piloto)
 
-## Pré-checks
-- Backup e restauração verificados:
-- Correção do defeito de consenso:
-- Teste de regressão:
-- Suíte completa:
-- Resultado e evidências:
-
-## Proposta
-- Objetivo:
-- Escopo:
-- Exclusões:
-- Critérios de aceite:
-- Risco:
-- Custo previsto:
+## Preflight
+- Comando:
+- Resultado:
+- Referência do log:
+- Testes aprovados/falhos:
 
 ## Pareceres independentes
-- Parecer Muse (ref/registro):
-- Parecer GPT (ref/registro):
+### GPT
+- Veredito:
+- Evidências:
+- Riscos/lacunas:
+- Condições:
+- Referência imutável:
+
+### Muse
+- Veredito:
+- Evidências:
+- Viabilidade operacional:
+- Riscos/lacunas:
+- Condições:
+- Referência imutável:
+
+## Debate e consenso
 - Divergências:
-- Respostas e ajustes:
+- Ajustes:
+- Posição final GPT:
+- Posição final Muse:
+- Resultado: consenso / impasse
+- Referência dos registros:
 
-## Consenso
-- Posição GPT e timestamp:
-- Posição Muse e timestamp:
-- Ambos posteriores aos pareceres mais recentes?:
-- Hash correspondente:
-- Se sem consenso, dados do impasse:
-
-## Decisão do fundador
+## Decisão de Washington
 - Decisão:
-- Autor/identidade autenticada:
-- Timestamp:
 - Escopo autorizado:
-- Limites/condições:
-- Hash aprovado:
+- Exclusões:
+- Limite de custo:
+- Referência da decisão:
 
-## Execução
-- Executor real:
-- Início/fim:
-- Comandos:
+## Execução e auditoria
+- Ações executadas:
 - Arquivos alterados:
-- Testes:
-- Logs/evidências:
-- Desvios:
+- Testes pós-execução:
+- Auditoria `verify_chain`:
+- Âncora externa (local seguro, não inserir segredo):
 - Custo efetivo:
+- Incidentes/desvios:
 
-## Rescaldo
-- Resultado esperado:
-- Resultado observado:
-- Parecer operacional Muse:
-- Avaliação técnica GPT:
-- Incidentes:
-- Lições:
-- Decisão sobre próxima etapa:
+## Encerramento
+- Resultado:
+- Limitações:
+- Parecer GPT:
+- Parecer Muse:
+- Decisão final de Washington:

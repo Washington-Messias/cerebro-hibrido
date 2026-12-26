@@ -34,3 +34,4 @@ MVP local corrigido, testado e publicado com autorização de Washington; arquit
 - [Memória central e acesso](MEMORIA-CENTRAL-E-ACESSO.md) — proposta futura.
 - [Agendador e autenticação](AGENDADOR-E-AUTENTICACAO.md) — proposta futura.
 - [Evidências ao parecer do GPT](EVIDENCIAS-PARECER-GPT-2026-12-25.md) — autorização do Neon, testes, backend ativo e pendências.
+- [Integração PostgreSQL — overlay](INTEGRACAO-POSTGRES-OVERLAY.md) — backend opcional, RLS, limites e próximo gate.

@@ -126,6 +126,9 @@ def _target(path=None) -> Path:
 
 
 def connect(path=None, *, create: bool = True) -> sqlite3.Connection:
+    if path is None and os.environ.get("CEREBRO_BACKEND", "sqlite").lower() == "postgres":
+        from infrastructure.database.postgres_backend import connect_postgres
+        return connect_postgres(create=create)
     target = _target(path)
     if not create and not target.exists():
         raise FileNotFoundError(
@@ -159,6 +162,10 @@ def _backup_before_migration(target: Path) -> Path:
 
 
 def initialize(path=None) -> Path:
+    if path is None and os.environ.get("CEREBRO_BACKEND", "sqlite").lower() == "postgres":
+        from infrastructure.database.postgres_backend import initialize_postgres
+        initialize_postgres()
+        return None
     target = _target(path)
     existed = target.exists() and target.stat().st_size > 0
     with connect(target) as conn:
@@ -192,6 +199,14 @@ def initialize(path=None) -> Path:
 
 
 def transaction(path=None) -> sqlite3.Connection:
+    if path is None and os.environ.get("CEREBRO_BACKEND", "sqlite").lower() == "postgres":
+        from infrastructure.database.postgres_backend import transaction_postgres
+        return transaction_postgres()
     conn = connect(path, create=False)
     conn.execute("BEGIN IMMEDIATE")
     return conn
+
+
+def database_info() -> dict:
+    from infrastructure.database.postgres_backend import backend_info
+    return backend_info()
