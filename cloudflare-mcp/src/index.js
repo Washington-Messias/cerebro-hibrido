@@ -43,3 +43,4 @@ export default new OAuthProvider({apiRoute:"/mcp",apiHandler:{fetch:mcpFetch},de
  scopesSupported:[READ,WRITE],requiredScopes:[READ],
  resourceMetadata:{resource:"https://cerebro-hibrido-chatgpt-mcp.washingtonmessias67.workers.dev/mcp",
  authorization_servers:["https://cerebro-hibrido-chatgpt-mcp.washingtonmessias67.workers.dev"],
+ resource_name:"Cérebro Híbrido MCP"}});
