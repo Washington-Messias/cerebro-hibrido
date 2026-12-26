@@ -61,3 +61,10 @@ precisa de API de IA gratuita (Groq/Gemini — interpretação registrada de
 pagas, sempre com autorização específica, prévia e expressa de
 Washington, custo comprovado e teto que não é autorização. Chave, quando
 necessária, é própria e separada por projeto, só em secret.
+
+## Plantas dos projetos como fonte
+
+Decisão de Washington (26/12/2026): as plantas dos projetos vivem em
+`docs/PLANTAS-PROJETOS.md`. No debate, Bob leva o pacote mínimo da
+planta do projeto da ordem — só a seção dele — para não faltar fonte,
+sem misturar dados operacionais nem segredos de outros projetos.
