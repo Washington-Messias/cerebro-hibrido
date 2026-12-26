@@ -1,7 +1,7 @@
 import { put, get, list } from '@vercel/blob';
 const KEY='debate/state.json';
 async function load(){const {blobs}=await list({prefix:'orders/'});const orders=[];
- for(const b of blobs){try{const r=await get(b.pathname,{access:'private'});if(r)orders.push(await new Response(r.stream).json());}catch{}}
+ for(const b of blobs){try{const r=await get(b.pathname,{access:'private',useCache:false});if(r)orders.push(await new Response(r.stream).json());}catch{}}
  orders.sort((a,b)=>a.id.localeCompare(b.id));return{orders,seq:orders.length};}
 async function saveOrder(o){await put('orders/'+o.id+'.json',JSON.stringify(o),{access:'private',addRandomSuffix:false,allowOverwrite:true,contentType:'application/json'});}
 async function save(s){for(const o of s.orders)await saveOrder(o);}
