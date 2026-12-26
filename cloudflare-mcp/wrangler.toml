@@ -1,0 +1,9 @@
+name = "cerebro-hibrido-chatgpt-mcp"
+main = "src/index.js"
+compatibility_date = "2026-12-26"
+compatibility_flags = ["nodejs_compat"]
+[vars]
+PONTE_BASE_URL = "https://cerebro-hibrido-ponte.washingtonmessias67.workers.dev"
+[[kv_namespaces]]
+binding = "OAUTH_KV"
+id = "PLACEHOLDER_KV_ID"
