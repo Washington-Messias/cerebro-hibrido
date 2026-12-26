@@ -171,9 +171,8 @@ def connect_postgres(*, create: bool = True) -> ConnectionAdapter:
         raw.execute("SET row_security = on")
         # session_user is the authenticated PostgreSQL login role.
         principal = raw.execute(
-            """SELECT principal_id, principal_role
-               FROM cerebro_mvp.app_principals
-               WHERE db_role = session_user AND active = TRUE"""
+            "SELECT cerebro_mvp.app_principal_id() AS principal_id, "
+            "cerebro_mvp.app_principal_role() AS principal_role"
         ).fetchone()
         if not principal:
             raw.rollback()

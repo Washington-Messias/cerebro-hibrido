@@ -1,0 +1,28 @@
+# Evidências do Gate PostgreSQL
+- Branch/commit:
+- Data UTC:
+- PostgreSQL/Python/psycopg:
+- Bancos descartáveis:
+- Migrações aplicadas:
+- Founder session_user/current_user:
+- GPT session_user/current_user:
+- Muse session_user/current_user:
+- Finance session_user/current_user:
+- Runtime superuser/BYPASSRLS:
+- RLS/FORCE RLS por tabela:
+- Isolamento de leitura:
+- Bloqueio de escrita cruzada:
+- Spoofing GPT→Muse:
+- Spoofing Muse→GPT:
+- Decisão exclusiva do fundador:
+- Concorrência:
+- Integridade da hash-chain:
+- Adulteração/remoção detectada:
+- Backup age/checksum:
+- Restore em DB vazio:
+- Validação pós-restore:
+- CI URL/resultado ou motivo de não execução:
+- Falhas:
+- Parecer Muse:
+- Revisão GPT:
+- Decisão de Washington:
