@@ -79,8 +79,8 @@ debate só o **pacote mínimo da planta do projeto da ordem**.
   GPT Diretor de Inteligência, Bob/Muse Diretor de Operações que designa,
   revisa, corrige e aprova; bot desenvolvedor executa o autorizado.
 - Interface limpa só entrada/saída, verificação de ordens a cada
-  15 minutos, debate no navegador com a frase `SOU EU BOB(MUSE)`,
-  consenso executa, impasse avisa na interface, alerta de 35 minutos.
+  5 minutos, debate no navegador com a frase `SOU EU BOB(MUSE)`,
+  consenso executa, impasse avisa na interface.
   Detalhe em `docs/INTERACAO-BOB-GPT.md`.
 - Registro oficial: API de comunicação, ponte Cloudflare Worker+D1 e MCP
   do ChatGPT; banco central PostgreSQL separado, orquestrador local.

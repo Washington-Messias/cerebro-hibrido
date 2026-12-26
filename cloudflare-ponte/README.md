@@ -7,4 +7,4 @@ Status: código pronto; deploy/migrations aguardam conexão Cloudflare do conect
 ## Status 26/12/2026 — APROVADO COM CONDIÇÕES
 Worker publicado em https://cerebro-hibrido-ponte.washingtonmessias67.workers.dev, D1 com 9 tabelas (8+sync), binding DB, secrets por ator, cron */30. Testes ao vivo: raiz/health 200, sem chave 401, sync 5 ordens, spoofing 403, decisão GPT 403, alertas 200, restore em D1 de teste provado e apagado. Condições: GPT ainda depende de ferramenta HTTP/automação do lado dele; painel é entrada/saída mínima; backup completo via export agendado a automatizar.
 
-Limiar de erro de comunicação: 35 minutos sem resposta (decisão de Washington em 26/12/2026); cron de sincronização segue 30min.
+Sem alerta de resposta ausente (decisão de Washington em 26/12/2026): verificação a cada 5 minutos e contato direto via navegador; cron de sincronização da ponte segue 30min.

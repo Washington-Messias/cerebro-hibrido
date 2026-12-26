@@ -9,7 +9,7 @@ sob comando direto de Washington.
 1. **Interface limpa, só entrada e saída.** Washington envia a ordem na
    interface do Cérebro Híbrido e recebe nela o resultado, o impasse ou o
    aviso. A interface não executa inteligência nem exibe outros projetos.
-2. **Verificação a cada 15 minutos.** Bob verifica se há ordem aguardando
+2. **Verificação a cada 5 minutos.** Bob verifica se há ordem aguardando
    debate. Sem ordem, nada acontece e Washington não é avisado.
 3. **Abertura do diálogo.** Havendo ordem, Bob abre o navegador, faz login
    no ChatGPT web e inicia o chat com a frase exata:
@@ -29,7 +29,6 @@ sob comando direto de Washington.
    Washington, com as duas visões — proposta, pareceres, concordâncias,
    divergências, evidências, riscos e recomendação de cada um. Washington
    determina o que fazer; nada executa antes da determinação registrada.
-7. **Alerta de resposta ausente.** Lado sem responder há **35 minutos**
    gera aviso de possível erro de comunicação na interface.
 
 ## Governança
@@ -68,3 +67,5 @@ Decisão de Washington (26/12/2026): as plantas dos projetos vivem em
 `docs/PLANTAS-PROJETOS.md`. No debate, Bob leva o pacote mínimo da
 planta do projeto da ordem — só a seção dele — para não faltar fonte,
 sem misturar dados operacionais nem segredos de outros projetos.
+
+> Sem alerta de resposta ausente (26/12/2026): após ler a ordem na verificação de 5 minutos, Bob entra direto em contato com o GPT via navegador.
