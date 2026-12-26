@@ -15,6 +15,10 @@ function alerts(o){const now=Date.now();const out=[];
   if(!responded&&mins>=30&&o.status==='em_debate')out.push({orderId:o.id,side,waitingMinutes:mins,type:'possivel_erro_comunicacao',message:`${side} sem responder há ${mins} minutos`});}
  return out;}
 export default async function handler(req,res){
+ res.setHeader('Access-Control-Allow-Origin','*');
+ res.setHeader('Access-Control-Allow-Methods','GET,POST,OPTIONS');
+ res.setHeader('Access-Control-Allow-Headers','content-type,x-api-key,authorization');
+ if(req.method==='OPTIONS')return res.status(204).end();
  const key=req.headers['x-api-key']||(req.headers.authorization||'').replace('Bearer ','');
  if(!process.env.CEREBRO_API_KEY||key!==process.env.CEREBRO_API_KEY)return res.status(401).json({error:'unauthorized'});
  const url=new URL(req.url,'https://x');const path=url.pathname.replace(/^\/api/,'')||'/';
