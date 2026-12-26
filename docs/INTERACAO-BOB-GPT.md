@@ -4,32 +4,38 @@ Decisão de Washington em 26/12/2026. Este é o fluxo oficial de comunicação
 entre Bob (Muse), Diretor de Operações, e GPT, Diretor de Inteligência,
 sob comando direto de Washington.
 
-## Fluxo
+## Fluxo (atualizado por Washington em 26/12/2026 às 19:10)
 
-1. **Interface limpa, só entrada e saída.** Washington envia a ordem na
-   interface do Cérebro Híbrido e recebe nela o resultado, o impasse ou o
-   aviso. A interface não executa inteligência nem exibe outros projetos.
-2. **Verificação a cada 5 minutos.** Bob verifica se há ordem aguardando
-   debate. Sem ordem, nada acontece e Washington não é avisado.
-3. **Abertura do diálogo.** Havendo ordem, Bob abre o navegador, faz login
-   no ChatGPT web e inicia o chat com a frase exata:
+Sem verificação automática de rodadas e sem entrada web automática.
+A rotina de verificação a cada 5 minutos foi desligada.
+
+1. **Washington pede o debate.** Sempre que precisar do debate, Washington
+   pede a Bob. Nada roda sozinho.
+2. **Bob entra manualmente e debate com o GPT**, abrindo o diálogo com a
+   frase exata:
 
    ```
    SOU EU BOB(MUSE)
    ```
 
-4. **Debate.** O GPT pergunta qual é a ordem / age conforme o combinado.
    Bob apresenta a ordem e sua visão de viabilidade e governança; o GPT
    apresenta estratégia e planejamento. Os dois debatem respondendo aos
-   pontos um do outro, com pareceres independentes.
-5. **Consenso explícito.** Havendo consenso dos dois sobre a mesma versão
-   do plano, Bob executa/designa a tarefa pelo Cérebro Híbrido, por blocos
-   com qualidade até o ponto ideal, e registra o rescaldo.
-6. **Sem consenso.** Bob avisa na interface como impasse aguardando
-   Washington, com as duas visões — proposta, pareceres, concordâncias,
-   divergências, evidências, riscos e recomendação de cada um. Washington
-   determina o que fazer; nada executa antes da determinação registrada.
-   gera aviso de possível erro de comunicação na interface.
+   pontos um do outro, com pareceres independentes, até consenso explícito
+   ou impasse.
+3. **Resultado na interface.** Bob joga o resultado do debate na interface
+   do Cérebro Híbrido (entrada e saída; a interface não executa
+   inteligência nem exibe outros projetos).
+4. **Consenso.** Havendo consenso dos dois sobre a mesma versão do plano,
+   sem mexer em valores financeiros etc., Bob registra na interface como
+   **consenso** e já começa a organizar o que precisa, executando/designando
+   por blocos com qualidade até o ponto ideal.
+5. **Sem consenso.** Bob manda na interface como **aprovação**, com as duas
+   visões — proposta, pareceres, concordâncias, divergências, evidências,
+   riscos e recomendação de cada um. Washington determina o que fazer;
+   nada executa antes da determinação registrada.
+6. **Entrega e revisão do GPT.** Depois de fazer o que foi proposto, Bob
+   manda na interface. Washington entra, pega o link da melhoria e manda
+   para o GPT aprovar ou corrigir.
 
 ## Governança
 
