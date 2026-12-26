@@ -6,4 +6,7 @@ compatibility_flags = ["nodejs_compat"]
 PONTE_BASE_URL = "https://cerebro-hibrido-ponte.washingtonmessias67.workers.dev"
 [[kv_namespaces]]
 binding = "OAUTH_KV"
-id = "PLACEHOLDER_KV_ID"
+id = "8cf60fac83a940458645a45097b5042c"
+[[services]]
+binding = "PONTE"
+service = "cerebro-hibrido-ponte"
