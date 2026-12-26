@@ -211,7 +211,7 @@ def initialize_postgres() -> None:
         row = conn.execute(
             "SELECT version FROM schema_migrations ORDER BY version DESC LIMIT 1"
         ).fetchone()
-        if not row or row["version"] < 4:
+        if not row or row["version"] < 5:
             raise PostgresDatabaseError(
                 "Schema cerebro_mvp incompleto. Execute scripts/postgres_migrate.py "
                 "em banco isolado e obtenha revisão antes de habilitar o runtime."
