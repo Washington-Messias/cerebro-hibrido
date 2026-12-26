@@ -51,3 +51,13 @@ O diálogo no navegador é o canal de debate; o registro oficial fica na
 **API de comunicação GPT/Muse**, na **ponte Cloudflare** (Worker + D1) e
 no **MCP do ChatGPT**, que guardam ordens, pareceres, posições,
 consenso/impasse, determinações, alertas e rescaldo com rastreabilidade.
+
+## Bots e APIs de IA
+
+Regra de Washington (26/12/2026), detalhe em
+`docs/GOVERNANCA-BOTS-APIS-IA.md`: todo bot passa por análise técnica se
+precisa de API de IA gratuita (Groq/Gemini — interpretação registrada de
+"grok/gemini"). Conforme a evolução do projeto, segue a avaliação de APIs
+pagas, sempre com autorização específica, prévia e expressa de
+Washington, custo comprovado e teto que não é autorização. Chave, quando
+necessária, é própria e separada por projeto, só em secret.

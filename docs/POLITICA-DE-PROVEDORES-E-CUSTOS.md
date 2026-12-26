@@ -38,3 +38,12 @@ Sem autorização específica, ficam proibidos:
 ## Separação de produtos
 
 Assinatura de interface de chat não equivale a créditos de API. Produto de chat e API são produtos distintos e devem ser avaliados/autorizados separadamente.
+
+## Bots e APIs de IA (regra de 26/12/2026)
+
+Todo bot do Cérebro Híbrido passa por análise técnica se precisa de API
+de IA gratuita (Groq/Gemini) antes de qualquer ligação; detalhe e análise
+por bot em `docs/GOVERNANCA-BOTS-APIS-IA.md`. Conforme a evolução do
+projeto, APIs pagas são avaliadas com justificativa e custo por operação,
+sempre exigindo autorização específica, prévia e expressa do fundador —
+teto não é autorização.
