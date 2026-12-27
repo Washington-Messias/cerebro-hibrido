@@ -105,18 +105,20 @@ class Auditor:
         return False
 
     def _is_secret_file(self, path: Path) -> bool:
-        """Detecta arquivos que contenham credenciais ou segredos."""
-        name = path.name.lower()
+        """Detecta arquivos que contenham credenciais ou segredos, incluindo
+        diretórios como `secrets/` ou `credentials/`."""
+        parts = [p.lower() for p in path.parts]
         patterns = [
-            r"^\.env",               # .env, .env.*, .envlocal etc.
-            r"credentials",          # credentials, credentials.txt, etc.
-            r"secret",               # secret, mysecret, secret_key, etc.
-            r"\.pem$",               # certificados
-            r"\.key$",               # chaves privadas
-            r"id_rsa",               # chaves ssh
-            r"\.ssh",                # diretório .ssh ou arquivos dentro dele
+            r"^\.env",      # .env, .env.*, .envlocal etc.
+            r"credentials", # credentials, credentials.txt, etc.
+            r"secret",      # secret, mysecret, secret_key, etc.
+            r"\.pem$",      # certificados
+            r"\.key$",      # chaves privadas
+            r"id_rsa",      # chaves ssh
+            r"\.ssh",       # diretório .ssh ou arquivos dentro dele
         ]
-        return any(re.search(pat, name) for pat in patterns) or ".ssh" in path.parts
+        # verifica se algum padrão casa com qualquer componente do caminho
+        return any(re.search(pat, part) for pat in patterns for part in parts)
 
     def audit_file(self, path: str) -> dict:
         """Audita um arquivo Python, garantindo que ele esteja dentro dos diretórios

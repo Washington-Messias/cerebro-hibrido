@@ -98,6 +98,17 @@ qualidade testa), na ordem Documentador → Auditor → Monitor →
 Pesquisador. Aceite em `tests/test_bloqueantes_revisao.py` (22 testes);
 suíte dos 4 bots + aceite: **68/68**, sem regressões.
 
+Correção pontual A-01 (revisão de qualidade GPT, 27/12/2026):
+`_is_secret_file()` verificava padrões só no nome do arquivo;
+arquivos dentro de `secrets/` ou `credentials/` passavam. Agora
+verifica também os componentes do caminho resolvido. Testes novos
+em `TestA01SegredoEmDiretorio`: positivo arquivo comum autorizado;
+negativos `secrets/producao/config.toml`, `credentials/app.json`,
+`.env.production` e `.ssh/config` rejeitados. Suíte dos 4 bots +
+aceite: **73/73**, sem regressões. Erro no caminho: artefato do
+criador veio com indentação quebrada na assinatura do método;
+executor corrigiu e qualidade reapresentou aprovado.
+
 - **D-01 Documentador:** registros encapsulados (`_registros`);
   propriedade pública `registros` e `exportar()` devolvem cópia
   profunda independente; cópia profunda do conteúdo de entrada em

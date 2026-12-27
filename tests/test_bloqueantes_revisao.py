@@ -183,5 +183,45 @@ class TestD02DocumentadorAuthorize(unittest.TestCase):
                 doc.authorize(acao)
 
 
+class TestA01SegredoEmDiretorio(unittest.TestCase):
+    """A-01 (revisão GPT 27/12/2026): segredo em componente do caminho,
+    não só no nome do arquivo."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.base = pathlib.Path(self.tmp.name) / "projeto"
+        self.base.mkdir()
+        self.aud = Auditor(authorized_dirs=[str(self.base)])
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def _criar(self, rel):
+        p = self.base / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text("x = 1\n")
+        return p
+
+    def test_positivo_arquivo_comum_autorizado(self):
+        rel = self.aud.audit_file(str(self._criar("app.py")))
+        self.assertIn("sintaxe Python válida", rel["fato_comprovado"])
+
+    def test_negativo_dentro_de_secrets(self):
+        with self.assertRaises(AuditorViolation):
+            self.aud.audit_file(str(self._criar("secrets/producao/config.toml")))
+
+    def test_negativo_dentro_de_credentials(self):
+        with self.assertRaises(AuditorViolation):
+            self.aud.audit_file(str(self._criar("credentials/app.json")))
+
+    def test_negativo_env_production(self):
+        with self.assertRaises(AuditorViolation):
+            self.aud.audit_file(str(self._criar(".env.production")))
+
+    def test_negativo_dentro_de_ssh(self):
+        with self.assertRaises(AuditorViolation):
+            self.aud.audit_file(str(self._criar(".ssh/config")))
+
+
 if __name__ == "__main__":
     unittest.main()
