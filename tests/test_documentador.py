@@ -35,7 +35,7 @@ def test_cadeia_encadeia_e_verificacao(doc):
 def test_verificar_cadeia_falha_ao_adulterar_conteudo(doc):
     doc.registrar(tipo="nota", origem="src", conteudo={"a": 1})
     # altera o conteúdo interno (não via API)
-    doc.registros[0]["conteudo"]["a"] = 999
+    doc._registros[0]["conteudo"]["a"] = 999  # adulteração interna (D-01)
     assert doc.verificar_cadeia() is False
 
 
@@ -58,7 +58,7 @@ def test_corrigir_cria_novo_registro_sem_editar_original(doc):
     original = doc.registrar(tipo="nota", origem="src", conteudo={"a": 1})
     correcao = doc.corrigir(seq_original=1, origem="src2", conteudo={"a": 2})
     # original permanece intacto
-    assert doc.registros[0]["conteudo"] == {"a": 1}
+    assert doc.exportar()[0]["conteudo"] == {"a": 1}
     # novo registro tem seq 2 e tipo correcao
     assert correcao["seq"] == 2
     assert correcao["tipo"] == "correcao"
@@ -101,5 +101,5 @@ def test_exportar_nao_permite_mutar_interno(doc):
     exportado[0]["conteudo"]["a"] = 999
     exportado.append({"seq": 999})
     # o estado interno permanece inalterado
-    assert doc.registros[0]["conteudo"]["a"] == 1
-    assert len(doc.registros) == 1
+    assert doc.exportar()[0]["conteudo"]["a"] == 1
+    assert len(doc.exportar()) == 1

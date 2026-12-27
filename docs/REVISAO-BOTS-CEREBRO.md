@@ -87,3 +87,53 @@ Bob designa, revisa e aprova, não cria manualmente.
   irreversível param para Washington.
 - GPT avalia tecnicamente e aprova/corrige esta revisão; Washington
   decide estratégia, escopo, custo e permissões sensíveis.
+
+## Correções dos 7 bloqueantes da revisão GPT (27/12/2026)
+
+GPT não aprovou na rodada anterior e fechou 7 bloqueantes, com
+compromisso de aprovar os 4 bots se corrigidos com testes de aceite
+reproduzíveis e sem regressões. Correções feitas pelo setor de
+desenvolvimento (criador Groq, revisor Gemini, executor corrige,
+qualidade testa), na ordem Documentador → Auditor → Monitor →
+Pesquisador. Aceite em `tests/test_bloqueantes_revisao.py` (22 testes);
+suíte dos 4 bots + aceite: **68/68**, sem regressões.
+
+- **D-01 Documentador:** registros encapsulados (`_registros`);
+  propriedade pública `registros` e `exportar()` devolvem cópia
+  profunda independente; cópia profunda do conteúdo de entrada em
+  `registrar`/`corrigir`; sem remoção/reordenação pública; cadeia
+  preservada e adulteração interna detectada por `verificar_cadeia()`.
+- **D-02 Documentador:** `authorize()` integrado em `registrar`,
+  `corrigir`, `verificar_cadeia` e `exportar`; editar, apagar,
+  alterar memória central e ampliar escopo recusados por código.
+- **A-01 Auditor:** `audit_file` só dentro de `authorized_dirs`,
+  com caminho resolvido (absoluto e symlink); fora da lista, `../`
+  e symlink externo rejeitados; arquivos de credenciais/segredos
+  (`.env*`, `credentials*`, `*secret*`, `*.pem`, `*.key`, `id_rsa*`,
+  `.ssh`) rejeitados mesmo dentro do autorizado; sem diretório
+  autorizado configurado, rejeita.
+- **A-02 Auditor:** `sandbox_proven=True` isolado não libera
+  `executar_teste`; execução bloqueada até isolamento verificável;
+  análise estática sem sandbox continua funcionando.
+- **M-01 Monitor:** heartbeat expirado/ausente marca a fonte FALHA
+  e recalcula o estado global; heartbeat novo não recupera
+  automático; recuperação só por evidências positivas
+  (FALHA → RECUPERADO → OK, RECUPERADO ≠ OK).
+- **M-02 Monitor:** `ConfigMonitor` valida na inicialização
+  (`limiar_falhas`/`evidencias_recuperacao` int positivo,
+  `janela_s` positivo, `cooldown_s` não negativo); zero e
+  negativos rejeitados.
+- **P-01 Pesquisador:** `research()` não declara `cost_brl` 0
+  automático; custo zero só com `free_proof` em todas as fontes;
+  sem prova, `cost_brl=None` e `cost_status=NAO_VERIFICADO`
+  (desconhecido ≠ gratuito); fonte com possível despesa sem prova
+  suspende com `CostNotProvenZero`.
+
+Erros/medidas no caminho: cota Groq esgotada no bloco Monitor
+(AGUARDANDO_COTA, estado preservado, sem migrar para pago; retomado
+após a janela); arquivo do criador truncado no Monitor reprovado
+pelo revisor Gemini, executor corrigiu o restante sobre o original;
+pytest ausente no ambiente, qualidade executou com runner
+equivalente (shim de raises/fixture/parametrize). Recomendações não
+bloqueantes (P-02, A-03, M-03, D-03) não exigidas nesta rodada e
+não implementadas.

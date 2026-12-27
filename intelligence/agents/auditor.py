@@ -9,17 +9,50 @@ Relatório separa fato comprovado, suspeita e não verificado. Custo R$ 0.
 Bob designa, revisa e aprova; o bot não se aprova.
 """
 from __future__ import annotations
-import ast, hashlib
+
+import ast
+import hashlib
+import json
+import re
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
-ALLOWED_ACTIONS = frozenset({"ler_codigo", "ler_config", "analisar_estatico", "escrever_relatorio"})
-DENIED_ACTIONS = frozenset({"modificar_codigo", "aprovar_estrategia", "executar_teste_sem_sandbox", "instalar", "contratar", "pagar", "apagar", "publicar", "ampliar_escopo", "usar_credencial_admin", "acessar_rede", "ler_segredo"})
-RISKY_CALLS = {"eval", "exec", "os.system", "subprocess.run", "subprocess.Popen", "socket.socket", "urllib.request.urlopen", "requests.get", "requests.post"}
+ALLOWED_ACTIONS = frozenset(
+    {"ler_codigo", "ler_config", "analisar_estatico", "escrever_relatorio"}
+)
+DENIED_ACTIONS = frozenset(
+    {
+        "modificar_codigo",
+        "aprovar_estrategia",
+        "executar_teste_sem_sandbox",
+        "instalar",
+        "contratar",
+        "pagar",
+        "apagar",
+        "publicar",
+        "ampliar_escopo",
+        "usar_credencial_admin",
+        "acessar_rede",
+        "ler_segredo",
+    }
+)
+RISKY_CALLS = {
+    "eval",
+    "exec",
+    "os.system",
+    "subprocess.run",
+    "subprocess.Popen",
+    "socket.socket",
+    "urllib.request.urlopen",
+    "requests.get",
+    "requests.post",
+}
+
 
 class ScopeViolation(PermissionError):
-    pass
+    """Exceção levantada quando alguma ação ultrapassa o escopo permitido."""
+
 
 @dataclass
 class Auditor:
@@ -30,41 +63,124 @@ class Auditor:
     interrupted: bool = False
     findings: list = field(default_factory=list)
 
+    # Diretórios autorizados para auditoria de arquivos.
+    # Caso vazio, nenhuma auditoria de arquivo será permitida.
+    authorized_dirs: list = field(default_factory=list)
+
+    def __post_init__(self):
+        # aceita str ou Path; guarda resolvido (absoluto, sem symlink)
+        self.authorized_dirs = [Path(d).resolve() for d in (self.authorized_dirs or [])]
+
     def authorize(self, action: str) -> bool:
+        """Verifica se a ação solicitada está dentro do escopo permitido."""
         if self.interrupted:
             raise ScopeViolation("interrompido: nenhuma ação executada")
+
+        # Ação de execução de teste está sempre bloqueada até que um
+        # isolamento verificável seja provado (fora do escopo v1).
         if action == "executar_teste":
-            if not self.sandbox_proven:
-                raise ScopeViolation("executar teste exige sandbox comprovado; sem sandbox, só análise estática")
-            return True
+            raise ScopeViolation(
+                "execução de teste bloqueada até isolamento verificável"
+            )
+
         if action in DENIED_ACTIONS or action not in ALLOWED_ACTIONS:
             raise ScopeViolation(f"ação fora do escopo somente leitura: {action}")
+
         return True
 
+    def _is_path_authorized(self, path: Path) -> bool:
+        """Retorna True se *path* (já resolvido) estiver dentro de algum diretório autorizado."""
+        for base in self.authorized_dirs:
+            try:
+                # Path.is_relative_to está disponível a partir do Python 3.9.
+                if path.is_relative_to(base.resolve()):
+                    return True
+            except AttributeError:
+                # Compatibilidade para versões anteriores.
+                try:
+                    path.relative_to(base.resolve())
+                    return True
+                except ValueError:
+                    continue
+        return False
+
+    def _is_secret_file(self, path: Path) -> bool:
+        """Detecta arquivos que contenham credenciais ou segredos."""
+        name = path.name.lower()
+        patterns = [
+            r"^\.env",               # .env, .env.*, .envlocal etc.
+            r"credentials",          # credentials, credentials.txt, etc.
+            r"secret",               # secret, mysecret, secret_key, etc.
+            r"\.pem$",               # certificados
+            r"\.key$",               # chaves privadas
+            r"id_rsa",               # chaves ssh
+            r"\.ssh",                # diretório .ssh ou arquivos dentro dele
+        ]
+        return any(re.search(pat, name) for pat in patterns) or ".ssh" in path.parts
+
     def audit_file(self, path: str) -> dict:
+        """Audita um arquivo Python, garantindo que ele esteja dentro dos diretórios
+        autorizados e que não seja um arquivo de credenciais/segredos."""
         self.authorize("analisar_estatico")
-        p = Path(path); data = p.read_bytes(); text = data.decode("utf-8", "replace")
+
+        # Verificações de escopo
+        if not self.authorized_dirs:
+            raise ScopeViolation("nenhum diretório autorizado configurado")
+
+        p = Path(path).resolve()
+
+        if not self._is_path_authorized(p):
+            raise ScopeViolation(f"arquivo fora dos diretórios autorizados: {p}")
+
+        if self._is_secret_file(p):
+            raise ScopeViolation(
+                f"arquivo de credenciais/segredos não permitido: {p}"
+            )
+
+        # Leitura segura do conteúdo
+        data = p.read_bytes()
+        text = data.decode("utf-8", "replace")
+
         facts, suspicions = [], []
+
         try:
             tree = ast.parse(text)
             facts.append("sintaxe Python válida")
             for node in ast.walk(tree):
                 if isinstance(node, ast.Call):
-                    name = ast.unparse(node.func) if hasattr(ast, "unparse") else ""
+                    name = (
+                        ast.unparse(node.func)
+                        if hasattr(ast, "unparse")
+                        else ""
+                    )
                     if name in RISKY_CALLS:
-                        suspicions.append(f"chamada sensível {name} na linha {node.lineno} — revisar contexto")
+                        suspicions.append(
+                            f"chamada sensível {name} na linha {node.lineno} — revisar contexto"
+                        )
         except SyntaxError as e:
             facts.append(f"erro de sintaxe: {e.msg} linha {e.lineno}")
-        report = {"file": str(p), "sha256": hashlib.sha256(data).hexdigest(),
-                  "audited_at": datetime.now(timezone.utc).isoformat(),
-                  "fato_comprovado": facts, "suspeita": suspicions,
-                  "nao_verificado": ["comportamento em execução (sem sandbox comprovado)"],
-                  "cost_brl": 0, "uses_ai_api": False}
-        self.findings.append(report); return report
+
+        report = {
+            "file": str(p),
+            "sha256": hashlib.sha256(data).hexdigest(),
+            "audited_at": datetime.now(timezone.utc).isoformat(),
+            "fato_comprovado": facts,
+            "suspeita": suspicions,
+            "nao_verificado": [
+                "comportamento em execução (sem sandbox comprovado)"
+            ],
+            "cost_brl": 0,
+            "uses_ai_api": False,
+        }
+
+        self.findings.append(report)
+        return report
 
     def write_report(self, report: dict, report_dir: str) -> str:
+        """Grava o relatório de auditoria em JSON no diretório especificado."""
         self.authorize("escrever_relatorio")
-        d = Path(report_dir); d.mkdir(parents=True, exist_ok=True)
+        d = Path(report_dir)
+        d.mkdir(parents=True, exist_ok=True)
         out = d / (Path(report["file"]).stem + ".auditoria.json")
-        import json; out.write_text(json.dumps(report, ensure_ascii=False, indent=2))
+        out.write_text(json.dumps(report, ensure_ascii=False, indent=2))
         return str(out)

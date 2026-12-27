@@ -26,3 +26,5 @@ e o contrato de eventos congelado — regra de Washington de
 - **Qualidade:** aprovado no ciclo 1, 11/11 testes.
 - **Código:** `intelligence/agents/documentador.py` · **Testes:**
   `tests/test_documentador.py`.
+
+Correções D-01/D-02 da revisão GPT (27/12/2026): registros encapsulados com cópias profundas e `authorize()` em todas as operações públicas. Ver `docs/REVISAO-BOTS-CEREBRO.md`.

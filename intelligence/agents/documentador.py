@@ -35,7 +35,16 @@ class Documentador:
     """Gerenciador de registros em cadeia de confiança."""
 
     def __init__(self) -> None:
-        self.registros: List[Dict[str, Any]] = []
+        # lista interna privada (append‑only)
+        self._registros: List[Dict[str, Any]] = []
+
+    # --------------------------------------------------------------------- #
+    # Propriedade pública (cópia profunda)
+    # --------------------------------------------------------------------- #
+    @property
+    def registros(self) -> List[Dict[str, Any]]:
+        """Retorna uma cópia profunda da lista de registros."""
+        return copy.deepcopy(self._registros)
 
     # --------------------------------------------------------------------- #
     # Autorização
@@ -72,6 +81,9 @@ class Documentador:
         conteudo: dict,
         ts: float | None = None,
     ) -> dict:
+        # autorização
+        self.authorize("registrar")
+
         # validações
         if tipo not in TIPOS_PERMITIDOS:
             raise ScopeViolation(f"Tipo não permitido: {tipo}")
@@ -80,16 +92,19 @@ class Documentador:
         if not isinstance(conteudo, dict):
             raise ScopeViolation("Conteúdo deve ser um dicionário")
 
-        seq = len(self.registros) + 1
+        # cópia profunda do conteúdo de entrada
+        conteudo_copia = copy.deepcopy(conteudo)
+
+        seq = len(self._registros) + 1
         ts = ts if ts is not None else time.time()
         previous_hash = (
-            self.registros[-1]["record_hash"]
-            if self.registros
+            self._registros[-1]["record_hash"]
+            if self._registros
             else "0" * 64
         )
 
         content_hash = hash_canonico(
-            {"tipo": tipo, "origem": origem, "conteudo": conteudo, "ts": ts}
+            {"tipo": tipo, "origem": origem, "conteudo": conteudo_copia, "ts": ts}
         )
         record_hash = hash_canonico(
             {"seq": seq, "previous_hash": previous_hash, "content_hash": content_hash}
@@ -99,14 +114,14 @@ class Documentador:
             "seq": seq,
             "tipo": tipo,
             "origem": origem,
-            "conteudo": conteudo,
+            "conteudo": conteudo_copia,
             "ts": ts,
             "previous_hash": previous_hash,
             "content_hash": content_hash,
             "record_hash": record_hash,
         }
 
-        self.registros.append(registro)
+        self._registros.append(registro)
         return copy.deepcopy(registro)
 
     # --------------------------------------------------------------------- #
@@ -119,12 +134,18 @@ class Documentador:
         conteudo: dict,
         ts: float | None = None,
     ) -> dict:
-        if not any(r["seq"] == seq_original for r in self.registros):
+        # autorização específica para correção por novo registro
+        self.authorize("corrigir_por_novo_registro")
+
+        if not any(r["seq"] == seq_original for r in self._registros):
             raise ScopeViolation(f"Seq original inexistente: {seq_original}")
+
+        # cópia profunda do conteúdo de correção
+        conteudo_copia = copy.deepcopy(conteudo)
 
         correcao_conteudo = {
             "corrige_seq": seq_original,
-            "correcao": conteudo,
+            "correcao": conteudo_copia,
         }
 
         return self.registrar(
@@ -138,13 +159,16 @@ class Documentador:
     # Verificação da cadeia
     # --------------------------------------------------------------------- #
     def verificar_cadeia(self) -> bool:
-        for i, registro in enumerate(self.registros):
+        # autorização
+        self.authorize("verificar")
+
+        for i, registro in enumerate(self._registros):
             seq_esperado = i + 1
             if registro["seq"] != seq_esperado:
                 return False
 
             previous_hash_esperado = (
-                self.registros[i - 1]["record_hash"]
+                self._registros[i - 1]["record_hash"]
                 if i > 0
                 else "0" * 64
             )
@@ -178,4 +202,7 @@ class Documentador:
     # Exportação
     # --------------------------------------------------------------------- #
     def exportar(self) -> List[Dict[str, Any]]:
-        return copy.deepcopy(self.registros)
+        # autorização
+        self.authorize("exportar")
+        # devolve cópia profunda independente da lista interna
+        return copy.deepcopy(self._registros)

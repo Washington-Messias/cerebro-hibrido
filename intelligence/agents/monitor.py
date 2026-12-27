@@ -7,6 +7,7 @@ Runtime R$0 sem Groq/Gemini.
 """
 
 from __future__ import annotations
+import math
 import time
 from dataclasses import dataclass, field, asdict
 from enum import Enum
@@ -40,6 +41,19 @@ class ConfigMonitor:
     janela_s: float = 10.0
     evidencias_recuperacao: int = 3
     cooldown_s: float = 60.0
+
+    def __post_init__(self):
+        # M-02: validar inicialização (revisão GPT 27/12/2026)
+        for nome in ("limiar_falhas", "evidencias_recuperacao"):
+            v = getattr(self, nome)
+            if isinstance(v, bool) or not isinstance(v, int) or v <= 0:
+                raise ValueError(f"{nome} deve ser int positivo: {v!r}")
+        if isinstance(self.janela_s, bool) or not isinstance(self.janela_s, (int, float)) \
+                or not math.isfinite(self.janela_s) or self.janela_s <= 0:
+            raise ValueError(f"janela_s deve ser positivo: {self.janela_s!r}")
+        if isinstance(self.cooldown_s, bool) or not isinstance(self.cooldown_s, (int, float)) \
+                or not math.isfinite(self.cooldown_s) or self.cooldown_s < 0:
+            raise ValueError(f"cooldown_s deve ser não negativo: {self.cooldown_s!r}")
 
 
 class Monitor:
@@ -170,6 +184,14 @@ class Monitor:
         ultimo = self._heartbeats.get(fonte)
         if ultimo is not None and agora - ultimo <= timeout_s:
             return True
+
+        # M-01: expirado/ausente -> fonte FALHA e global recalculado;
+        # heartbeat novo não recupera automático (recuperação só por
+        # evidências positivas em registrar: FALHA->RECUPERADO->OK)
+        self._estado_fonte[fonte] = EstadoSaude.FALHA
+        self._evidencias[fonte] = 0
+        self._falhas.setdefault(fonte, [])
+        self.estado = self._recalcular_estado_global()
 
         # gera alerta de falta de heartbeat
         chave = (fonte, EstadoSaude.FALHA.value)

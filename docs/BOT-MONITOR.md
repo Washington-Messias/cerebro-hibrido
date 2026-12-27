@@ -27,3 +27,5 @@ designa, revisa e aprova.
   código e teste; aprovado com 11/11 testes do Monitor.
 - **Código:** `intelligence/agents/monitor.py` · **Testes:**
   `tests/test_monitor.py`.
+
+Correções M-01/M-02 da revisão GPT (27/12/2026): heartbeat expirado marca fonte FALHA sem recuperação automática; `ConfigMonitor` validado na inicialização. Ver `docs/REVISAO-BOTS-CEREBRO.md`.

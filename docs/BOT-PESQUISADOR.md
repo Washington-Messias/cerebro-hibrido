@@ -21,3 +21,5 @@
 - **API paga:** só com evolução comprovada do projeto, justificativa,
   custo por operação e autorização específica, prévia e expressa de
   Washington. Teto não é autorização.
+
+Correção P-01 da revisão GPT (27/12/2026): `research()` só declara custo zero com prova de gratuidade; sem prova, `NAO_VERIFICADO`. Ver `docs/REVISAO-BOTS-CEREBRO.md`.

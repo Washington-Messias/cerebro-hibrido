@@ -19,3 +19,5 @@ Auditor → Monitor → Documentador, um por vez, após o Pesquisador.
 - **Custo:** R$ 0, sem dependência paga, sem API, sem cloud nova.
 - **Governança:** Bob designa, revisa e aprova; o bot não se aprova.
   Código em `intelligence/agents/auditor.py`, testes em `tests/test_auditor.py`.
+
+Correções A-01/A-02 da revisão GPT (27/12/2026): `audit_file` só em `authorized_dirs` resolvidos, segredos rejeitados, `sandbox_proven=True` não libera execução. Ver `docs/REVISAO-BOTS-CEREBRO.md`.
