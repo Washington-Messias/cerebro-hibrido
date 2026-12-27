@@ -18,3 +18,10 @@ def test_tres_reprovacoes_escalam():
         a=s.criar(b,lambda b:"x"); s.revisar(b,a,lambda b,a:["bug"])
         s.corrigir_e_qualidade(b,a,lambda b,a:a,lambda b,a:False)
     assert b.estado==Estado.ESCALADO_BOB
+
+def test_adaptadores_provedores_distintos_e_extracao():
+    sys.path.insert(0, "intelligence/setor_desenvolvimento")
+    import adaptadores
+    assert set(adaptadores.PROVEDORES) == {"groq", "gemini"}
+    assert adaptadores.extrair_codigo("```python\nx=1\n```") == "x=1\n"
+    assert adaptadores.extrair_codigo("x=2") == "x=2\n"
