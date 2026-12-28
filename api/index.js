@@ -27,6 +27,13 @@ export default async function handler(req,res){
  const url=new URL(req.url,'https://x');const path=url.pathname.replace(/^\/api/,'')||'/';
  const body=typeof req.body==='string'?JSON.parse(req.body||'{}'):(req.body||{});
  if(path==='/health')return res.json({ok:true,service:'API de comunicação entre GPT/Muse'});
+ // Bloqueio default-deny da API legada durante a janela de observação do D1
+ // (consenso Bob×GPT, docs/STORAGE-D1-2026-12-28.md): toda rota POST deste
+ // handler é mutação (criar ordem, debate, stance, decisão). Leituras e
+ // health seguem livres. Exceção temporária só com autorização expressa e
+ // prazo, via CEREBRO_LEGACY_WRITES_ENABLED=true. Preparado em branch; o
+ // deploy NÃO faz parte desta entrega.
+ if(['POST','PUT','PATCH','DELETE'].includes(req.method)&&process.env.CEREBRO_LEGACY_WRITES_ENABLED!=='true')return res.status(503).json({error:'legacy_writes_disabled_during_d1_observation'});
  const s=await load();
  if(req.method==='GET'&&path==='/alerts')return res.json({alerts:s.orders.flatMap(alerts)});
  if(req.method==='GET'&&path==='/orders')return res.json({orders:s.orders.map(o=>({...o,...analysis(o),alerts:alerts(o)}))});

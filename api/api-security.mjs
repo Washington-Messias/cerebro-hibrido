@@ -29,7 +29,11 @@ export function canClaimAuthor(actor, author, action) {
   if (action === 'debate') {
     if (actor === 'gpt') return author === 'gpt';
     if (actor === 'bob') return author === 'bob' || author === 'muse';
-    if (actor === 'washington') return author === 'washington';
+    // Aligned with the canonical Ponte/D1 Worker: the founder does not
+    // debate or take stances; Washington acts by creating orders and by
+    // decision. Previously this branch let the founder credential register
+    // debate as 'washington', diverging from the Ponte (consensus fix,
+    // docs/STORAGE-D1-2026-12-28.md).
     return false;
   }
   if (action === 'stance') {

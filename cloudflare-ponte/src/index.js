@@ -53,16 +53,17 @@ function cleanText(value, max = MAX_TEXT) {
 }
 
 function corsHeaders(req, env) {
-  // Set CEREBRO_ALLOWED_ORIGINS to a comma-separated allowlist at cutover time.
-  // If unset, retain wildcard for compatibility but never use credential cookies.
+  // Fail closed. Configure exactly one real Space origin after founder verification.
   const origin = req.headers.get("origin") || "";
-  const allowed = (env.CEREBRO_ALLOWED_ORIGINS || "*").split(",").map(x => x.trim());
-  const allowOrigin = allowed.includes("*") ? "*" : (allowed.includes(origin) ? origin : "null");
+  const configured = typeof env.CEREBRO_ALLOWED_ORIGINS === "string"
+    ? env.CEREBRO_ALLOWED_ORIGINS.trim() : "";
+  const allowed = configured ? configured.split(",").map(x => x.trim()).filter(Boolean) : [];
+  const allowOrigin = origin && allowed.length === 1 && allowed[0] === origin ? origin : "";
   return {
-    "access-control-allow-origin": allowOrigin,
     "access-control-allow-methods": "GET,POST,OPTIONS",
     "access-control-allow-headers": "content-type,x-api-key,authorization,idempotency-key",
     "vary": "Origin",
+    ...(allowOrigin ? { "access-control-allow-origin": allowOrigin } : {}),
   };
 }
 
@@ -85,8 +86,13 @@ async function getOrder(env, id) {
     env.DB.prepare("SELECT id,order_id,author,position,created_at FROM stances WHERE order_id=? ORDER BY created_at,id").bind(id).all(),
     env.DB.prepare("SELECT id,order_id,decision,actor,decision_text,created_at FROM decisions WHERE order_id=? ORDER BY created_at,id").bind(id).all(),
   ]);
+  const latestDebate = (debates.results || []).at(-1) || null;
+  // Preserve all rows, but only positions after the last debate count.
+  const validStances = (stances.results || []).filter(row =>
+    !latestDebate || row.created_at > latestDebate.created_at
+  );
   const latestStances = {};
-  for (const row of (stances.results || [])) latestStances[row.author] = row.position;
+  for (const row of validStances) latestStances[row.author] = row.position;
   const gpt = latestStances.gpt;
   const bob = latestStances.bob || latestStances.muse;
   const consensus = gpt === "consenso" && bob === "consenso";
@@ -106,7 +112,11 @@ async function getOrder(env, id) {
     decision: decisionRows.at(-1) || null,
     consensus,
     impasse,
-    status: order.status || (consensus ? "executavel_aguardando_bob" : impasse ? "impasse_aguardando_washington" : "em_debate"),
+    // Do not leak a stale executable status when current-round consensus is invalid.
+    status: ["cancelada", "arquivada_teste"].includes(order.status)
+      ? order.status
+      : consensus ? "executavel_aguardando_bob"
+      : impasse ? "impasse_aguardando_washington" : "em_debate",
   };
 }
 
@@ -215,7 +225,11 @@ async function route(req, env, actor, url) {
     const kind = cleanText(body.kind || "parecer", 80) || "parecer";
     await env.DB.prepare("INSERT INTO debates(id,order_id,author,kind,message_text,created_at) VALUES(?,?,?,?,?,?)")
       .bind(debateId, id, author, kind, message, now).run();
-    await env.DB.prepare("UPDATE orders SET updated_at=? WHERE id=?").bind(now, id).run();
+    // A new opinion logically invalidates prior consensus; history remains append-only.
+    // Terminal orders (cancelada/arquivada_teste) keep their status: a late
+    // debate must not resurrect them (adaptation of the consensus package,
+    // registered in docs/STORAGE-D1-2026-12-28.md).
+    await env.DB.prepare("UPDATE orders SET status=CASE WHEN status IN ('cancelada','arquivada_teste') THEN status ELSE 'em_debate' END,updated_at=? WHERE id=?").bind(now, id).run();
     await audit(env, "debate", actor, id);
     const result = await getOrder(env, id);
     await rememberIdempotent(env, idem, result, 200, hash);
@@ -225,11 +239,17 @@ async function route(req, env, actor, url) {
   if (match[2] === "stance") {
     const author = claimedAuthor(actor, body.author, "stance");
     if (!author || !ALLOWED_STANCES.has(body.position)) return json({ error: "stance_invalid_or_actor_forbidden" }, 403);
-    const now = new Date().toISOString();
+    // Ensure the new stance sorts strictly after the latest debate, even in the same millisecond.
+    const latestDebate = await env.DB.prepare(
+      "SELECT created_at FROM debates WHERE order_id=? ORDER BY created_at DESC,id DESC LIMIT 1"
+    ).bind(id).first();
+    const debateTs = latestDebate ? Date.parse(latestDebate.created_at) : NaN;
+    const debateMs = Number.isFinite(debateTs) ? debateTs : 0;
+    const now = new Date(Math.max(Date.now(), debateMs + (Number.isFinite(debateTs) ? 1 : 0))).toISOString();
     await env.DB.prepare("INSERT INTO stances(id,order_id,author,position,created_at) VALUES(?,?,?,?,?)")
       .bind(crypto.randomUUID(), id, author, body.position, now).run();
-    const gpt = await env.DB.prepare("SELECT position FROM stances WHERE order_id=? AND author='gpt' ORDER BY created_at DESC,id DESC LIMIT 1").bind(id).first();
-    const bob = await env.DB.prepare("SELECT position FROM stances WHERE order_id=? AND author IN ('bob','muse') ORDER BY created_at DESC,id DESC LIMIT 1").bind(id).first();
+    const gpt = await env.DB.prepare("SELECT position FROM stances WHERE order_id=? AND author='gpt' AND created_at>? ORDER BY created_at DESC,id DESC LIMIT 1").bind(id, latestDebate?.created_at || "").first();
+    const bob = await env.DB.prepare("SELECT position FROM stances WHERE order_id=? AND author IN ('bob','muse') AND created_at>? ORDER BY created_at DESC,id DESC LIMIT 1").bind(id, latestDebate?.created_at || "").first();
     const consensus = gpt?.position === "consenso" && bob?.position === "consenso";
     const impasse = Boolean(gpt && bob && !consensus);
     const status = consensus ? "executavel_aguardando_bob" : impasse ? "impasse_aguardando_washington" : "em_debate";
@@ -259,7 +279,10 @@ async function route(req, env, actor, url) {
 export default {
   async fetch(req, env) {
     const headers = corsHeaders(req, env);
-    if (req.method === "OPTIONS") return new Response(null, { status: 204, headers });
+    if (req.method === "OPTIONS") {
+      if (!headers["access-control-allow-origin"]) return new Response(null, { status: 403, headers });
+      return new Response(null, { status: 204, headers });
+    }
     const url = new URL(req.url);
     if (url.pathname === "/") {
       return new Response(`<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><title>Cérebro Híbrido — Ponte</title><body style="font-family:system-ui;margin:20px"><h1>Cérebro Híbrido — Ponte de comunicação</h1><p>API de comunicação com storage canônico em Cloudflare D1. Use a API autenticada.</p><p><a href="/health">health</a></p>`, { headers: { "content-type": "text/html;charset=utf-8", ...headers } });

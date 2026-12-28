@@ -34,8 +34,8 @@ test('Bob/Muse credential cannot claim Washington identity', () => {
   assert.equal(canClaimAuthor('bob', 'muse', 'stance'), true);
 });
 
-test('only founder credential may submit Washington debate identity', () => {
-  assert.equal(canClaimAuthor('washington', 'washington', 'debate'), true);
+test('founder does not debate: Washington identity is not a debate author (aligned with the Ponte)', () => {
+  assert.equal(canClaimAuthor('washington', 'washington', 'debate'), false);
   assert.equal(canClaimAuthor('gpt', 'washington', 'debate'), false);
   assert.equal(canClaimAuthor('bob', 'washington', 'debate'), false);
 });
