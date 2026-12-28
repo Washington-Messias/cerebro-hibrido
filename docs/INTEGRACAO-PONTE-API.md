@@ -166,3 +166,51 @@ Pacote GPT v1 (`cerebro-hibrido-correcao-seguranca-ponte-v1`) revisado e aplicad
 - Sem merge: esta branch aguarda a revisão técnica independente do GPT antes de qualquer integração na `integracao-ponte-2026-12-28`/`main`.
 
 **Nota de publicação da branch:** o primeiro push criou a branch a partir da `main` (comportamento da ferramenta de push), sem os arquivos que só existiam na `integracao-ponte-2026-12-28`. Erro detectado na leitura de volta e corrigido no ato: segundo push com `core/orchestrator/bridge_cli.py`, `core/orchestrator/cli.py` e `core/orchestrator/__main__.py` da base da integração. Conferência final: a branch contém os 6 arquivos da integração + os 7 arquivos desta correção, com blobs idênticos aos locais.
+
+## Deploy em produção — 28/12/2026 (autorizado expressamente por Washington às 07:55 -03)
+
+### Secrets configurados (valores nunca registrados)
+
+- Segredo novo e forte gerado no host (aleatório, 64 caracteres), distinto das chaves de GPT e Bob.
+- Vercel (projeto `cerebro-hibrido-api`): variável `CEREBRO_API_KEY_FOUNDER` criada, tipo **sensitive**, alvo **production** — confirmada na listagem de variáveis (só metadados).
+- Cloudflare (Worker `cerebro-hibrido-ponte`): secret `FOUNDER_KEY` gravado com o **mesmo valor** (PUT confirmado; listagem posterior mostra os nomes BOB_KEY, FOUNDER_KEY, GPT_KEY, MCP_KEY). Os secrets de GPT/Bob/MCP não foram lidos, alterados ou rotacionados.
+
+### Deploys (a partir da branch `correcao-seguranca-ponte-2026-12-28`, head `99692c5`, sem merge)
+
+- **API Vercel:** deployment `dpl_142jCL7TR8b43dkxoeYG3ypqdzQQ`, criado 2026-12-28T11:00:36Z, estado **READY**, alvo production, URL única `cerebro-hibrido-l5dc128bv-washingtonmessias-projects.vercel.app`, alias de produção `cerebro-hibrido-api-washingtonmessias-projects.vercel.app`. Arquivos: `api/index.js`, `api/api-security.mjs`, `package.json`, `vercel.json` da branch.
+- **Worker Cloudflare `cerebro-hibrido-ponte`:** upload confirmado, `modified_on` 2026-12-28T11:01:08Z, URL `https://cerebro-hibrido-ponte.washingtonmessias67.workers.dev`. Binding D1 `DB` preservado; o agendamento **já existente** (`*/30 * * * *`, criado em 26/12) foi verificado antes/depois e **permaneceu intacto** — nenhum cron novo foi criado.
+
+### Testes ao vivo pós-deploy (evidência sanitizada, sem valores de chave)
+
+| Teste | Resultado |
+|---|---|
+| API `GET /api/health` sem chave | **401** ✅ |
+| API `GET /api/health` com credencial do fundador | **200** ✅ |
+| API `GET /api/orders` com credencial do fundador | **200** (lista vazia — ver pendência do Blob abaixo) |
+| Ponte `GET /health` público | **200** ✅ |
+| Ponte `GET /api/orders` sem chave | **401** ✅ |
+| Ponte `GET /api/orders` com credencial do fundador | **200** (cópia D1 com as ordens reais) ✅ |
+| Ponte `POST /decision` sem chave | **401** ✅ |
+| Ponte `POST /decision` do fundador em ordem inexistente | **404 `not_found`** — a identidade do fundador passou na Ponte e a chave `FOUNDER_KEY` foi aceita no upstream (não foi 401/403); a ordem é que não existe na leitura atual da API |
+| Interface de Ordens: `createorder` com a chave antiga (agente/Bob) | **403 `founder_only`** ✅ — prova ao vivo de que agente não cria mais ordem |
+| Interface de Ordens: chave atualizada para a do fundador (`setapikey`) | aceita e validada pela própria ação |
+| Interface de Ordens: `createorder` com a chave do fundador | autenticação aprovada (saiu o 403); a gravação falhou com **500** pela pendência do Blob abaixo |
+
+### Erro encontrado no caminho e medida — Vercel Blob suspenso (pré-existente)
+
+- **Sintoma:** `POST /api/orders` com a credencial do fundador retorna **500**; o log de runtime mostra `BlobStoreSuspendedError: Vercel Blob: This store has been suspended` em `put()` (`saveOrder`). A leitura (`list`) responde 200 com lista vazia.
+- **É pré-existente ao deploy:** a verificação de rotina das 02:33 (-03) de 28/12 — horas antes deste deploy (11:00Z) — já lia **0 ordens** na interface; o erro de suspensão só aparece quando há tentativa de escrita. O deploy não alterou variáveis nem a store.
+- **Medida nesta rodada:** nenhuma alteração de storage (fora do escopo autorizado). As ordens não estão perdidas para leitura: a cópia sincronizada no D1 da Ponte responde normalmente com as ordens reais.
+- **Pendência (decisão de Washington):** verificar no painel da Vercel → Storage → store de Blob da API (`cerebro-hibrido-debate2`) o motivo da suspensão e reativá-la, ou autorizar nova store + novo `BLOB_READ_WRITE_TOKEN`. Enquanto isso, **criar ordem, registrar debate/stance/decisão e qualquer escrita na API retornam erro**, embora toda a autenticação nova já esteja valendo.
+- **Testes ao vivo que ficaram impossíveis por causa do Blob** (e não da correção): criar ordem TESTE 201 de ponta a ponta; decisão do fundador 200 gravada; debate/stance de Bob/GPT gravados (200). As chaves de GPT/Bob também não foram manuseadas por esta rodada (ficam nos canais próprios); o bloqueio de agente foi provado ao vivo pela interface (403 acima) e o restante pela suíte local/descartável da seção anterior.
+
+### Consequência registrada — interface de Ordens com chave do fundador
+
+- A interface passou a guardar a chave do **fundador** (canal do próprio Washington): criar ordem e decisão do fundador voltam a ser dela assim que o Blob for reativado.
+- Efeito colateral conhecido: as ações da interface que registram **debate/stance como Bob** (`adddebateentry`/`registerstance`) usam a mesma chave guardada; com a chave do fundador, a API só aceita debate como `washington` e **não aceita stance do fundador** (por desenho). O fluxo do Bob por essas ações fica pendente de uma evolução da interface (duas chaves: fundador para criar/decidir, Bob para debate/stance) — decisão para Washington/revisão do GPT, fora do escopo deste deploy.
+
+### Estado final
+
+- Correção de segurança **em produção e valendo na autenticação** (401 sem chave, fundador reconhecido nos dois lados, agente bloqueado de criar/decidir).
+- Escrita de dados **bloqueada por causa externa** (Blob suspenso, pré-existente), aguardando decisão de Washington sobre o storage.
+- Sem merge em nenhuma branch; esta branch segue aguardando a revisão técnica independente do GPT.
