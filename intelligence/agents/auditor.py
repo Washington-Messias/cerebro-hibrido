@@ -67,9 +67,17 @@ class Auditor:
     # Caso vazio, nenhuma auditoria de arquivo será permitida.
     authorized_dirs: list = field(default_factory=list)
 
+    # Diretórios autorizados para escrita de relatórios (P1, pacote GPT
+    # 27/12/2026). Explícito e separado de authorized_dirs: sem configurar,
+    # write_report é bloqueado.
+    authorized_report_dirs: list = field(default_factory=list)
+
     def __post_init__(self):
         # aceita str ou Path; guarda resolvido (absoluto, sem symlink)
         self.authorized_dirs = [Path(d).resolve() for d in (self.authorized_dirs or [])]
+        self.authorized_report_dirs = [
+            Path(d).resolve() for d in (self.authorized_report_dirs or [])
+        ]
 
     def authorize(self, action: str) -> bool:
         """Verifica se a ação solicitada está dentro do escopo permitido."""
@@ -178,11 +186,46 @@ class Auditor:
         self.findings.append(report)
         return report
 
+    @staticmethod
+    def _within(path: Path, roots: list) -> bool:
+        """True se *path* resolvido está dentro de alguma raiz da lista."""
+        resolved = path.resolve()
+        for base in roots:
+            try:
+                resolved.relative_to(Path(base).resolve())
+                return True
+            except ValueError:
+                continue
+        return False
+
     def write_report(self, report: dict, report_dir: str) -> str:
-        """Grava o relatório de auditoria em JSON no diretório especificado."""
+        """Grava o relatório em JSON, somente dentro de authorized_report_dirs
+        e sem sobrescrever relatório existente (P1, pacote GPT 27/12/2026)."""
         self.authorize("escrever_relatorio")
-        d = Path(report_dir)
-        d.mkdir(parents=True, exist_ok=True)
-        out = d / (Path(report["file"]).stem + ".auditoria.json")
-        out.write_text(json.dumps(report, ensure_ascii=False, indent=2))
+        if not self.authorized_report_dirs:
+            raise ScopeViolation(
+                "nenhum diretório autorizado para relatórios configurado"
+            )
+        requested = Path(report_dir).resolve()
+        if not self._within(requested, self.authorized_report_dirs):
+            raise ScopeViolation(
+                f"diretório de relatório fora da lista autorizada: {requested}"
+            )
+        requested.mkdir(parents=True, exist_ok=True)
+        # Revalidar depois do mkdir para reduzir risco de troca por symlink.
+        requested = requested.resolve()
+        if not self._within(requested, self.authorized_report_dirs):
+            raise ScopeViolation("diretório de relatório saiu da raiz autorizada")
+        stem = Path(str(report.get("file", "relatorio"))).stem
+        if not stem or stem in {".", ".."}:
+            stem = "relatorio"
+        out = requested / f"{stem}.auditoria.json"
+        if out.exists() or out.is_symlink():
+            raise FileExistsError(
+                f"relatório já existe; não será sobrescrito: {out.name}"
+            )
+        payload = json.dumps(report, ensure_ascii=False, indent=2)
+        # Modo exclusivo "x": impede sobrescrita acidental/concorrente.
+        with out.open("x", encoding="utf-8") as handle:
+            handle.write(payload)
         return str(out)

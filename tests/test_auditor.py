@@ -5,7 +5,7 @@ import pytest
 
 def test_audita_estatico_e_relatorio(tmp_path):
     f = tmp_path/"ok.py"; f.write_text("x=1\n")
-    a = Auditor(authorized_dirs=[str(tmp_path)]); r = a.audit_file(str(f))
+    a = Auditor(authorized_dirs=[str(tmp_path)], authorized_report_dirs=[str(tmp_path)]); r = a.audit_file(str(f))
     assert r["cost_brl"] == 0 and r["uses_ai_api"] is False
     assert "sintaxe Python válida" in r["fato_comprovado"]
     out = a.write_report(r, str(tmp_path/"relatorios")); assert pathlib.Path(out).exists()

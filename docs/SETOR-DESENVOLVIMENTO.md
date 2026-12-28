@@ -44,3 +44,22 @@ Washington autorizou implementar em 27/12/2026 às 09:29.
 - Testes do setor: pipeline aprova, criador não revisa, cota preserva
   estado, 3 reprovações escalam a Bob, adaptadores/extração — todos
   passando em 27/12/2026.
+
+## Integração orquestrador <-> adaptadores (27/12/2026, branch correcao-gpt-2026-12-27)
+
+- `adaptadores.Provedor` (nome+modelo+função) é a dependência injetável;
+  `adaptadores.montar_callbacks` monta gerador/revisor/executor e recusa
+  criador e revisor com mesmo provedor **ou** mesmo modelo.
+- `SetorDesenvolvimento.executar_com_provedores` / `executar_pipeline`
+  ligam criação -> revisão -> correção -> re-revisão -> qualidade, com
+  identidade dos provedores registrada nas evidências do bloco.
+- 429/`CotaEsgotada` em qualquer etapa vira `AGUARDANDO_COTA`, estado
+  preservado, sem fallback pago e sem troca de provedor.
+- Qualidade pode rodar pelo `executor_isolado`: subprocesso Python
+  `-I -E -s`, ambiente mínimo sem herdar segredos, cwd temporário,
+  limites por rlimit e, quando a sonda `unshare -rn` passa, namespace
+  de rede vazio (`rede_isolada=True` provado neste ambiente). Limite
+  honesto: isolamento de processo/namespace neste host, não container.
+- Teste integrado reproduzível sem credenciais reais:
+  `tests/test_setor_integracao.py` (provedores simulados pela mesma
+  interface dos reais). Detalhes em `docs/CORRECAO-GPT-2026-12-27.md`.

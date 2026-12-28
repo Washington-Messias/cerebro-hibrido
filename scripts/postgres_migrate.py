@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply 003-005 only to an explicitly named disposable test database."""
+"""Apply 003-006 only to an explicitly named disposable test database."""
 from __future__ import annotations
 import argparse
 import os
@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MIGRATIONS = tuple(
     ROOT / "infrastructure/database/postgres" / name
-    for name in ("003_mvp_compat.sql", "004_identity_rls.sql", "005_security_hardening.sql")
+    for name in ("003_mvp_compat.sql", "004_identity_rls.sql", "005_security_hardening.sql", "006_founder_decision_immutability.sql")
 )
 
 def main() -> int:

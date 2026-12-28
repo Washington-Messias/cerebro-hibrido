@@ -138,6 +138,11 @@ class Researcher:
     # --------------------------------------------------------------------- #
     def compare_free_alternatives(self, alternatives: list[dict]) -> dict:
         self.authorize("comparar_alternativas")
+        # P1 (pacote GPT 27/12/2026): lista vazia não prova custo zero.
+        if not alternatives:
+            raise CostNotProvenZero(
+                "nenhuma alternativa fornecida; custo zero não pode ser presumido"
+            )
         for a in alternatives:
             if a.get("cost_brl", None) != 0 or not a.get("free_proof"):
                 raise CostNotProvenZero(
