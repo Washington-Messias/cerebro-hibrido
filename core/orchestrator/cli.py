@@ -159,6 +159,10 @@ def parser():
     anchor = aa.add_parser("anchor")
     anchor.add_argument("--project-id")
     aa.add_parser("list")
+
+    # Encaminha subcomandos da ponte sem duplicar a CLI central.
+    bridge = s.add_parser("bridge", add_help=False)
+    bridge.add_argument("bridge_args", nargs=argparse.REMAINDER)
     return p
 
 
@@ -167,6 +171,12 @@ def _print_row(row):
 
 
 def main(argv=None):
+    # A ponte é despachada antes do argparse central: com REMAINDER, o
+    # argparse intercepta "--help" e opções do subcomando da ponte.
+    raw = list(sys.argv[1:] if argv is None else argv)
+    if raw[:1] == ["bridge"]:
+        from core.orchestrator.bridge_cli import main as bridge_main
+        return bridge_main(raw[1:])
     args = parser().parse_args(argv)
     try:
         if args.cmd == "init":
